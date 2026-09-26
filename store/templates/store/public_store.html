@@ -1,568 +1,829 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{{ store.name }}</title>
 
     <style>
-
         * {
             box-sizing: border-box;
         }
 
         body {
-            font-family: Arial, sans-serif;
             margin: 0;
-            background: #f5f5f5;
-            color: #222;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f6f7f9;
+            color: #1f2937;
         }
 
-        .cover {
-            width: 100%;
-            height: 260px;
-            background: #ddd;
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* =========================
+           TOP NAVIGATION
+        ========================= */
+
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .nav {
+            max-width: 1200px;
+            margin: auto;
+            padding: 12px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: #e5e7eb;
+        }
+
+        .brand-name {
+            font-weight: 800;
+            font-size: 17px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cart-btn {
+            background: #111827;
+            color: #ffffff;
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        /* =========================
+           STORE HERO
+        ========================= */
+
+        .hero {
+            position: relative;
+            min-height: 260px;
+            background: #111827;
             overflow: hidden;
         }
 
-        .cover img {
+        .hero-image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.55;
+        }
+
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(0,0,0,0.15),
+                rgba(0,0,0,0.75)
+            );
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            min-height: 260px;
+            margin: auto;
+            padding: 35px 18px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            color: white;
+        }
+
+        .store-logo-large {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            object-fit: cover;
+            border: 3px solid rgba(255,255,255,0.9);
+            margin-bottom: 12px;
+            background: white;
+        }
+
+        .hero h1 {
+            margin: 0 0 8px;
+            font-size: 32px;
+            line-height: 1.1;
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 700px;
+            line-height: 1.5;
+            color: rgba(255,255,255,0.92);
+        }
+
+        .location {
+            margin-top: 10px !important;
+            font-size: 14px;
+            color: rgba(255,255,255,0.82) !important;
+        }
+
+        /* =========================
+           MAIN CONTENT
+        ========================= */
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 22px 18px 50px;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 0;
+            padding: 13px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            outline: none;
+            font-size: 15px;
+            background: white;
+        }
+
+        .search-input:focus {
+            border-color: #111827;
+        }
+
+        .search-button {
+            border: none;
+            background: #111827;
+            color: white;
+            padding: 0 18px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        /* =========================
+           CATEGORIES
+        ========================= */
+
+        .categories {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+        }
+
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category {
+            flex: 0 0 auto;
+            padding: 9px 14px;
+            border-radius: 999px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .category.active {
+            background: #111827;
+            color: white;
+            border-color: #111827;
+        }
+
+        /* =========================
+           STORE INFO
+        ========================= */
+
+        .store-info {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 22px;
+        }
+
+        .store-info p {
+            margin: 0;
+            line-height: 1.6;
+            color: #4b5563;
+        }
+
+        /* =========================
+           PRODUCTS
+        ========================= */
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+        }
+
+        .section-title h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .product-count {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+        }
+
+        .product-image-wrap {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            background: #f3f4f6;
+        }
+
+        .product-image {
             width: 100%;
             height: 100%;
             object-fit: cover;
         }
 
-        .top-bar {
-            background: white;
-            padding: 15px 20px;
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            border-bottom: 1px solid #ddd;
-        }
-
-        .top-button {
-            text-decoration: none;
-            color: white;
-            padding: 10px 15px;
-            border-radius: 6px;
-            font-weight: bold;
-        }
-
-        .cart-button {
-            background: #25D366;
-        }
-
-        .share-button {
-            background: #555;
-        }
-
-        .header {
-            background: white;
-            text-align: center;
-            padding: 30px 20px;
-        }
-
-        .logo {
-            width: 90px;
-            height: 90px;
-            object-fit: cover;
-            border-radius: 50%;
-            border: 4px solid white;
-            margin-top: -75px;
-            position: relative;
-            background: white;
-        }
-
-        .header h1 {
-            margin: 15px 0 8px;
-            font-size: 34px;
-        }
-
-        .header p {
-            color: #666;
-            margin: 6px 0;
-        }
-
-        .store-link-box {
-            max-width: 700px;
-            margin: 18px auto 0;
-            padding: 12px;
-            background: #f5f5f5;
-            border-radius: 7px;
-            word-break: break-all;
-            color: #666;
-            font-size: 14px;
-        }
-
-        .search-area {
-            max-width: 1100px;
-            margin: 25px auto 0;
-            padding: 20px;
-        }
-
-        .search-form {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .search-input {
-            flex: 1;
-            min-width: 220px;
-            padding: 13px;
-            border: 1px solid #ccc;
-            border-radius: 7px;
-            font-size: 15px;
-        }
-
-        .search-button {
-            padding: 13px 20px;
-            border: none;
-            border-radius: 7px;
-            background: #25D366;
-            color: white;
-            font-weight: bold;
-            cursor: pointer;
-        }
-
-        .category-area {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 0 20px 10px;
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        .category-link {
-            text-decoration: none;
-            background: white;
-            color: #333;
-            border: 1px solid #ddd;
-            padding: 9px 14px;
-            border-radius: 20px;
-        }
-
-        .category-link.active {
-            background: #25D366;
-            color: white;
-            border-color: #25D366;
-        }
-
-        .products {
-            max-width: 1100px;
-            margin: 15px auto 40px;
-            padding: 20px;
-            display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(230px, 1fr));
-            gap: 20px;
-        }
-
-        .product {
-            background: white;
-            padding: 18px;
-            border-radius: 10px;
-            box-shadow:
-                0 2px 8px rgba(0, 0, 0, 0.06);
-        }
-
-        .product-image {
-            width: 100%;
-            height: 210px;
-            object-fit: cover;
-            border-radius: 8px;
-        }
-
         .no-image {
-            height: 210px;
-            background: #eee;
-            border-radius: 8px;
+            width: 100%;
+            height: 100%;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: #777;
+            color: #9ca3af;
+            font-size: 14px;
         }
 
-        .category-name {
-            margin-top: 12px;
+        .stock-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(17,24,39,0.88);
+            color: white;
+            padding: 6px 9px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .product-content {
+            padding: 14px;
+        }
+
+        .product-name {
+            margin: 0 0 6px;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .product-description {
+            margin: 0 0 12px;
+            color: #6b7280;
             font-size: 13px;
-            color: #777;
-        }
-
-        .product h2 {
-            margin: 7px 0;
-            font-size: 20px;
-        }
-
-        .description {
-            color: #666;
             line-height: 1.5;
+
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
 
         .price {
-            font-weight: bold;
-            font-size: 19px;
-            margin-top: 12px;
+            font-size: 17px;
+            font-weight: 800;
         }
 
-        .stock {
-            color: #666;
-            margin-top: 8px;
-        }
-
-        .product-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 15px;
-        }
-
-        .product-button {
-            flex: 1;
-            text-align: center;
-            padding: 11px;
-            border-radius: 6px;
-            text-decoration: none;
-        }
-
-        .details-button {
-            background: #333;
+        .add-button {
+            display: inline-block;
+            background: #111827;
             color: white;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
         }
 
-        .add-cart-button {
-            width: 100%;
-            padding: 11px;
-            background: #25D366;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 15px;
-            font-weight: bold;
-        }
+        /* =========================
+           EMPTY STATE
+        ========================= */
 
         .empty {
-            text-align: center;
-            grid-column: 1 / -1;
             background: white;
-            padding: 50px 20px;
-            border-radius: 10px;
-        }
-
-        .footer {
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 45px 20px;
             text-align: center;
-            padding: 30px;
-            color: #777;
+            color: #6b7280;
         }
 
+        /* =========================
+           FLOATING CART
+        ========================= */
+
+        .floating-cart {
+            position: fixed;
+            left: 16px;
+            right: 16px;
+            bottom: 16px;
+            z-index: 999;
+            display: none;
+        }
+
+        .floating-cart a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: #111827;
+            color: white;
+            padding: 14px;
+            border-radius: 14px;
+            font-weight: 800;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+        }
+
+        /* =========================
+           FOOTER
+        ========================= */
+
+        footer {
+            text-align: center;
+            padding: 30px 18px 80px;
+            color: #9ca3af;
+            font-size: 13px;
+        }
+
+        /* =========================
+           TABLET
+        ========================= */
+
+        @media (max-width: 1000px) {
+            .products {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 700px) {
+            .nav {
+                padding: 10px 14px;
+            }
+
+            .brand-logo {
+                width: 38px;
+                height: 38px;
+            }
+
+            .brand-name {
+                font-size: 15px;
+            }
+
+            .cart-btn {
+                padding: 9px 11px;
+                font-size: 13px;
+            }
+
+            .hero {
+                min-height: 230px;
+            }
+
+            .hero-content {
+                min-height: 230px;
+                padding: 28px 15px;
+            }
+
+            .store-logo-large {
+                width: 60px;
+                height: 60px;
+            }
+
+            .hero h1 {
+                font-size: 27px;
+            }
+
+            .container {
+                padding: 18px 14px 35px;
+            }
+
+            .products {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+
+            .product-content {
+                padding: 11px;
+            }
+
+            .product-name {
+                font-size: 15px;
+            }
+
+            .price {
+                font-size: 15px;
+            }
+
+            .add-button {
+                padding: 8px 9px;
+                font-size: 12px;
+            }
+
+            .floating-cart {
+                display: block;
+            }
+
+            footer {
+                padding-bottom: 100px;
+            }
+        }
+
+        @media (max-width: 390px) {
+            .products {
+                gap: 9px;
+            }
+
+            .product-name {
+                font-size: 14px;
+            }
+
+            .price {
+                font-size: 14px;
+            }
+        }
     </style>
-
 </head>
-
 
 <body>
 
+    <!-- TOP NAVIGATION -->
+    <header class="topbar">
+        <div class="nav">
 
-{% if store.cover_image %}
+            <a href="/store/{{ store.slug }}/" class="brand">
 
-    <div class="cover">
+                {% if store.logo %}
+                    <img
+                        src="{{ store.logo.url }}"
+                        alt="{{ store.name }}"
+                        class="brand-logo"
+                    >
+                {% else %}
+                    <div class="brand-logo"></div>
+                {% endif %}
 
-        <img
-            src="{{ store.cover_image.url }}"
-            alt="{{ store.name }} cover"
-        >
+                <span class="brand-name">
+                    {{ store.name }}
+                </span>
 
-    </div>
-
-{% endif %}
-
-
-<div class="top-bar">
-
-    <a
-        href="{{ whatsapp_share_url }}"
-        class="top-button share-button"
-        target="_blank"
-    >
-        Share Store
-    </a>
-
-
-    <a
-        href="{% url 'cart' %}"
-        class="top-button cart-button"
-    >
-
-        Cart
-
-        {% if cart_count > 0 %}
-
-            ({{ cart_count }})
-
-        {% endif %}
-
-    </a>
-
-</div>
-
-
-<div class="header">
-
-    {% if store.logo %}
-
-        <img
-            src="{{ store.logo.url }}"
-            alt="{{ store.name }} logo"
-            class="logo"
-        >
-
-    {% endif %}
-
-
-    <h1>
-        {{ store.name }}
-    </h1>
-
-
-    {% if store.description %}
-
-        <p>
-            {{ store.description }}
-        </p>
-
-    {% endif %}
-
-
-    {% if store.location %}
-
-        <p>
-            {{ store.location }}
-        </p>
-
-    {% endif %}
-
-
-    <div class="store-link-box">
-
-        {{ store_url }}
-
-    </div>
-
-</div>
-
-
-<!-- Search -->
-<div class="search-area">
-
-    <form
-        method="GET"
-        class="search-form"
-    >
-
-        <input
-            type="text"
-            name="q"
-            value="{{ search_query }}"
-            placeholder="Search products..."
-            class="search-input"
-        >
-
-        {% if selected_category %}
-
-            <input
-                type="hidden"
-                name="category"
-                value="{{ selected_category }}"
-            >
-
-        {% endif %}
-
-        <button
-            type="submit"
-            class="search-button"
-        >
-            Search
-        </button>
-
-    </form>
-
-</div>
-
-
-<!-- Categories -->
-{% if categories %}
-
-    <div class="category-area">
-
-        <a
-            href="{% url 'public_store' store.slug %}"
-            class="category-link {% if not selected_category %}active{% endif %}"
-        >
-            All
-        </a>
-
-
-        {% for category in categories %}
-
-            <a
-                href="?category={{ category.id }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
-                class="category-link {% if selected_category == category.id|stringformat:'s' %}active{% endif %}"
-            >
-                {{ category.name }}
             </a>
 
-        {% endfor %}
+            <a href="/cart/" class="cart-btn">
+                🛒 Cart
+                {% if cart_count %}
+                    ({{ cart_count }})
+                {% endif %}
+            </a>
 
-    </div>
+        </div>
+    </header>
 
-{% endif %}
 
+    <!-- STORE HERO -->
+    <section class="hero">
 
-<!-- Products -->
-<div class="products">
+        {% if store.cover_image %}
+            <img
+                src="{{ store.cover_image.url }}"
+                alt="{{ store.name }}"
+                class="hero-image"
+            >
+        {% endif %}
 
-    {% for product in products %}
+        <div class="hero-overlay"></div>
 
-        <div class="product">
+        <div class="hero-content">
 
-            {% if product.image %}
-
+            {% if store.logo %}
                 <img
-                    src="{{ product.image.url }}"
-                    alt="{{ product.name }}"
-                    class="product-image"
+                    src="{{ store.logo.url }}"
+                    alt="{{ store.name }}"
+                    class="store-logo-large"
                 >
-
-            {% else %}
-
-                <div class="no-image">
-                    No image
-                </div>
-
             {% endif %}
 
+            <h1>{{ store.name }}</h1>
 
-            {% if product.category %}
-
-                <div class="category-name">
-                    {{ product.category.name }}
-                </div>
-
+            {% if store.description %}
+                <p>{{ store.description }}</p>
             {% endif %}
 
-
-            <h2>
-                {{ product.name }}
-            </h2>
-
-
-            {% if product.description %}
-
-                <p class="description">
-                    {{ product.description|truncatechars:100 }}
+            {% if store.location %}
+                <p class="location">
+                    📍 {{ store.location }}
                 </p>
-
             {% endif %}
 
+        </div>
 
-            <div class="price">
-                UGX {{ product.price }}
-            </div>
-
-
-            <div class="stock">
-                {{ product.stock }} available
-            </div>
+    </section>
 
 
-            <div class="product-actions">
+    <!-- MAIN -->
+    <main class="container">
 
-                <a
-                    href="{% url 'product_detail' store.slug product.id %}"
-                    class="product-button details-button"
-                >
-                    View Details
-                </a>
-
-            </div>
-
+        <!-- SEARCH -->
+        <div class="toolbar">
 
             <form
-                method="POST"
-                action="{% url 'add_to_cart' product.id %}"
+                method="get"
+                action="/store/{{ store.slug }}/"
+                class="search-form"
             >
 
-                {% csrf_token %}
-
-                <button
-                    type="submit"
-                    class="add-cart-button"
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ request.GET.q }}"
+                    placeholder="Search products..."
+                    class="search-input"
                 >
-                    Add to Cart
+
+                {% if request.GET.category %}
+                    <input
+                        type="hidden"
+                        name="category"
+                        value="{{ request.GET.category }}"
+                    >
+                {% endif %}
+
+                <button type="submit" class="search-button">
+                    Search
                 </button>
 
             </form>
 
-        </div>
 
-    {% empty %}
-
-        <div class="empty">
-
-            {% if search_query %}
-
-                <h2>
-                    No products found
-                </h2>
-
-                <p>
-                    Nothing matched "{{ search_query }}".
-                </p>
+            <!-- CATEGORIES -->
+            <div class="categories">
 
                 <a
-                    href="{% url 'public_store' store.slug %}"
-                    class="product-button details-button"
+                    href="/store/{{ store.slug }}/"
+                    class="category {% if not request.GET.category %}active{% endif %}"
                 >
-                    Show All Products
+                    All
                 </a>
 
-            {% else %}
+                {% for category in categories %}
 
-                <h2>
-                    No products yet
-                </h2>
+                    <a
+                        href="/store/{{ store.slug }}/?category={{ category.id }}"
+                        class="category {% if request.GET.category == category.id|stringformat:'s' %}active{% endif %}"
+                    >
+                        {{ category.name }}
+                    </a>
 
-                <p>
-                    This store hasn't added any
-                    available products.
-                </p>
+                {% endfor %}
 
-            {% endif %}
+            </div>
 
         </div>
 
-    {% endfor %}
 
-</div>
+        <!-- STORE INFORMATION -->
+        {% if store.description or store.location %}
+
+            <div class="store-info">
+
+                {% if store.description %}
+                    <p>{{ store.description }}</p>
+                {% endif %}
+
+                {% if store.location %}
+                    <p style="margin-top: 8px;">
+                        📍 {{ store.location }}
+                    </p>
+                {% endif %}
+
+            </div>
+
+        {% endif %}
 
 
-<div class="footer">
+        <!-- PRODUCTS HEADER -->
+        <div class="section-title">
 
-    Powered by WhatsApp Store Builder
+            <h2>Products</h2>
 
-</div>
+            <span class="product-count">
+                {{ products|length }} item{{ products|length|pluralize }}
+            </span>
 
+        </div>
+
+
+        <!-- PRODUCTS -->
+        {% if products %}
+
+            <div class="products">
+
+                {% for product in products %}
+
+                    <article class="product-card">
+
+                        <a
+                            href="/store/{{ store.slug }}/product/{{ product.id }}/"
+                        >
+
+                            <div class="product-image-wrap">
+
+                                {% if product.image %}
+
+                                    <img
+                                        src="{{ product.image.url }}"
+                                        alt="{{ product.name }}"
+                                        class="product-image"
+                                        loading="lazy"
+                                    >
+
+                                {% else %}
+
+                                    <div class="no-image">
+                                        No image
+                                    </div>
+
+                                {% endif %}
+
+                                {% if product.stock > 0 and product.stock <= 5 %}
+                                    <span class="stock-badge">
+                                        Only {{ product.stock }} left
+                                    </span>
+                                {% endif %}
+
+                            </div>
+
+                        </a>
+
+
+                        <div class="product-content">
+
+                            <a
+                                href="/store/{{ store.slug }}/product/{{ product.id }}/"
+                            >
+
+                                <h3 class="product-name">
+                                    {{ product.name }}
+                                </h3>
+
+                            </a>
+
+
+                            {% if product.description %}
+
+                                <p class="product-description">
+                                    {{ product.description }}
+                                </p>
+
+                            {% endif %}
+
+
+                            <div class="product-bottom">
+
+                                <span class="price">
+                                    UGX {{ product.price|floatformat:0 }}
+                                </span>
+
+                                {% if product.stock > 0 %}
+
+                                    <a
+                                        href="/cart/add/{{ product.id }}/"
+                                        class="add-button"
+                                    >
+                                        Add
+                                    </a>
+
+                                {% else %}
+
+                                    <span
+                                        style="
+                                            color:#9ca3af;
+                                            font-size:13px;
+                                            font-weight:700;
+                                        "
+                                    >
+                                        Out of stock
+                                    </span>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty">
+
+                <h3>No products found</h3>
+
+                <p>
+                    Try another search or category.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </main>
+
+
+    <!-- MOBILE CART -->
+    {% if cart_count %}
+
+        <div class="floating-cart">
+
+            <a href="/cart/">
+                🛒 View Cart ({{ cart_count }})
+            </a>
+
+        </div>
+
+    {% endif %}
+
+
+    <!-- FOOTER -->
+    <footer>
+        Powered by WhatsApp Store Builder
+    </footer>
 
 </body>
-
 </html>
