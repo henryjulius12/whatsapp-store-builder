@@ -1041,10 +1041,6 @@ def checkout(request):
                     product = (
                         Product.objects
                         .select_for_update()
-                        .select_related(
-                            "store",
-                            "category",
-                        )
                         .filter(
                             id=item["product"].id,
                         )
