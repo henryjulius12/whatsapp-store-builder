@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Orders - {{ store.name }}</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f5f5f5;
+            color: #222;
+        }
+
+        .navbar {
+            background: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .back {
+            text-decoration: none;
+            color: white;
+            background: #333;
+            padding: 10px 16px;
+            border-radius: 6px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .order {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow:
+                0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .order-id {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .date {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .customer {
+            margin-top: 18px;
+            line-height: 1.7;
+        }
+
+        .items {
+            margin-top: 18px;
+        }
+
+        .item {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .total {
+            margin-top: 15px;
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: #eee;
+        }
+
+        .status-form {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 10px 15px;
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .empty {
+            background: white;
+            text-align: center;
+            padding: 50px;
+            border-radius: 10px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="navbar">
+
+    <div class="logo">
+        {{ store.name }} - Orders
+    </div>
+
+    <a
+        href="{% url 'home' %}"
+        class="back"
+    >
+        Back to Dashboard
+    </a>
+
+</div>
+
+
+<div class="container">
+
+    <h1>Orders</h1>
+
+
+    <div class="stats">
+
+        <div class="stat">
+            <div>New Orders</div>
+
+            <div class="stat-number">
+                {{ new_count }}
+            </div>
+        </div>
+
+
+        <div class="stat">
+            <div>Pending</div>
+
+            <div class="stat-number">
+                {{ pending_count }}
+            </div>
+        </div>
+
+
+        <div class="stat">
+            <div>Completed</div>
+
+            <div class="stat-number">
+                {{ completed_count }}
+            </div>
+        </div>
+
+    </div>
+
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+            <div class="order">
+
+                <div class="order-header">
+
+                    <div>
+
+                        <div class="order-id">
+                            Order #{{ order.id }}
+                        </div>
+
+                        <div class="date">
+                            {{ order.created_at }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="status">
+                        {{ order.get_status_display }}
+                    </div>
+
+                </div>
+
+
+                <div class="customer">
+
+                    <strong>
+                        Customer
+                    </strong>
+
+                    <br>
+
+                    Name:
+                    {{ order.customer_name }}
+
+                    <br>
+
+                    Phone:
+                    {{ order.customer_phone }}
+
+                    <br>
+
+                    Location:
+                    {{ order.delivery_location }}
+
+                    {% if order.note %}
+
+                        <br>
+
+                        Note:
+                        {{ order.note }}
+
+                    {% endif %}
+
+                </div>
+
+
+                <div class="items">
+
+                    <strong>
+                        Items
+                    </strong>
+
+                    {% for item in order.items.all %}
+
+                        <div class="item">
+
+                            {{ item.product.name }}
+
+                            × {{ item.quantity }}
+
+                            — UGX {{ item.price }}
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="total">
+
+                    Total:
+                    UGX {{ order.total }}
+
+                </div>
+
+
+                <form
+                    method="POST"
+                    action="{% url 'update_order_status' order.id %}"
+                    class="status-form"
+                >
+
+                    {% csrf_token %}
+
+                    <select name="status">
+
+                        <option
+                            value="new"
+                            {% if order.status == "new" %}
+                                selected
+                            {% endif %}
+                        >
+                            New
+                        </option>
+
+                        <option
+                            value="confirmed"
+                            {% if order.status == "confirmed" %}
+                                selected
+                            {% endif %}
+                        >
+                            Confirmed
+                        </option>
+
+                        <option
+                            value="processing"
+                            {% if order.status == "processing" %}
+                                selected
+                            {% endif %}
+                        >
+                            Processing
+                        </option>
+
+                        <option
+                            value="completed"
+                            {% if order.status == "completed" %}
+                                selected
+                            {% endif %}
+                        >
+                            Completed
+                        </option>
+
+                        <option
+                            value="cancelled"
+                            {% if order.status == "cancelled" %}
+                                selected
+                            {% endif %}
+                        >
+                            Cancelled
+                        </option>
+
+                    </select>
+
+
+                    <button type="submit">
+                        Update Status
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="empty">
+
+            <h2>No orders yet</h2>
+
+            <p>
+                Customer orders will appear here.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+
+</html>

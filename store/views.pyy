@@ -1,0 +1,203 @@
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import AuthenticationForm
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .forms import SellerRegistrationForm, StoreForm, ProductForm
+from .models import Store, Product
+
+
+def home(request):
+    store = getattr(request.user, "store", None)
+
+    return render(
+        request,
+        "store/home.html",
+        {"store": store}
+    )
+
+
+def register(request):
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    if request.method == "POST":
+        form = SellerRegistrationForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect("create_store")
+    else:
+        form = SellerRegistrationForm()
+
+    return render(
+        request,
+        "store/register.html",
+        {"form": form}
+    )
+
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect("home")
+
+    if request.method == "POST":
+        form = AuthenticationForm(
+            request,
+            data=request.POST
+        )
+
+        if form.is_valid():
+            login(request, form.get_user())
+            return redirect("home")
+    else:
+        form = AuthenticationForm()
+
+    return render(
+        request,
+        "store/login.html",
+        {"form": form}
+    )
+
+
+def logout_view(request):
+    if request.method == "POST":
+        logout(request)
+
+    return redirect("home")
+
+
+@login_required
+def create_store(request):
+    if hasattr(request.user, "store"):
+        return redirect("home")
+
+    if request.method == "POST":
+        form = StoreForm(
+            request.POST,
+            request.FILES
+        )
+
+        if form.is_valid():
+            store = form.save(commit=False)
+            store.owner = request.user
+            store.save()
+
+            return redirect("home")
+    else:
+        form = StoreForm()
+
+    return render(
+        request,
+        "store/create_store.html",
+        {"form": form}
+    )
+
+
+@login_required
+def add_product(request):
+    store = get_object_or_404(
+        Store,
+        owner=request.user
+    )
+
+    if request.method == "POST":
+        form = ProductForm(
+            request.POST,
+            request.FILES,
+            store=store
+        )
+
+        if form.is_valid():
+            product = form.save(commit=False)
+            product.store = store
+            product.save()
+
+            return redirect(
+                "public_store",
+                slug=store.slug
+            )
+    else:
+        form = ProductForm(store=store)
+
+    return render(
+        request,
+        "store/add_product.html",
+        {
+            "form": form,
+            "store": store,
+        }
+    )
+
+
+def public_store(request, slug):
+    store = get_object_or_404(
+        Store,
+        slug=slug
+    )
+
+    products = store.products.filter(
+        is_available=True
+    )
+
+    return render(
+        request,
+        "store/public_store.html",
+        {
+            "store": store,
+            "products": products,
+        }
+    )
+
+
+def add_to_cart(request, product_id):
+    product = get_object_or_404(
+        Product,
+        id=product_id,
+        is_available=True
+    )
+
+    cart = request.session.get("cart", {})
+
+    product_id_str = str(product.id)
+
+    cart[product_id_str] = cart.get(product_id_str, 0) + 1
+
+    request.session["cart"] = cart
+
+    return redirect("cart")
+
+
+def cart(request):
+    cart_data = request.session.get("cart", {})
+
+    products = Product.objects.filter(
+        id__in=cart_data.keys(),
+        is_available=True
+    )
+
+    cart_items = []
+    total = 0
+
+    for product in products:
+        quantity = cart_data[str(product.id)]
+        subtotal = product.price * quantity
+
+        cart_items.append({
+            "product": product,
+            "quantity": quantity,
+            "subtotal": subtotal,
+        })
+
+        total += subtotal
+
+    return render(
+        request,
+        "store/cart.html",
+        {
+            "cart_items": cart_items,
+            "total": total,
+        }
+    )
+

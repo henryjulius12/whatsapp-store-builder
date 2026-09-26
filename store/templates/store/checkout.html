@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Checkout - {{ store.name }}</title>
+
+    <style>
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+        }
+
+        .box {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 15px;
+            box-sizing: border-box;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .item {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .errorlist {
+            color: #d00;
+        }
+
+        .whatsapp-note {
+            background: #eafaf0;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>
+        Checkout
+    </h1>
+
+    <div class="box">
+
+        <h2>
+            {{ store.name }}
+        </h2>
+
+        {% for item in cart_items %}
+
+            <div class="item">
+
+                <strong>
+                    {{ item.product.name }}
+                </strong>
+
+                <br>
+
+                Quantity:
+                {{ item.quantity }}
+
+                <br>
+
+                Subtotal:
+                UGX {{ item.subtotal }}
+
+            </div>
+
+        {% endfor %}
+
+        <div class="total">
+
+            Total:
+            UGX {{ total }}
+
+        </div>
+
+    </div>
+
+
+    <div class="box">
+
+        <h2>
+            Delivery Details
+        </h2>
+
+        <div class="whatsapp-note">
+
+            After submitting this form, your order
+            will open in WhatsApp so you can send it
+            directly to the seller.
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit">
+                Order on WhatsApp
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+</body>
+
+</html>

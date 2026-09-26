@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Products - {{ store.name }}</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f5f5f5;
+            color: #222;
+        }
+
+        .navbar {
+            background: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .nav-button {
+            text-decoration: none;
+            color: white;
+            background: #333;
+            padding: 10px 15px;
+            border-radius: 6px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 20px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        .button {
+            display: inline-block;
+            text-decoration: none;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 6px;
+        }
+
+        .green {
+            background: #25D366;
+        }
+
+        .dark {
+            background: #333;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .product {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow:
+                0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .no-image {
+            width: 100%;
+            height: 190px;
+            background: #eee;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+        }
+
+        .product h2 {
+            margin: 14px 0 8px;
+            font-size: 20px;
+        }
+
+        .description {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .category {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .price {
+            font-size: 19px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .stock {
+            margin-top: 8px;
+            color: #666;
+        }
+
+        .available {
+            color: #168a42;
+            font-weight: bold;
+        }
+
+        .unavailable {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 18px;
+        }
+
+        .edit-button {
+            flex: 1;
+            text-align: center;
+            text-decoration: none;
+            color: white;
+            background: #333;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .delete-button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            background: #e74c3c;
+            color: white;
+            cursor: pointer;
+        }
+
+        .empty {
+            background: white;
+            text-align: center;
+            padding: 50px 20px;
+            border-radius: 10px;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="navbar">
+
+    <div class="logo">
+        {{ store.name }} - Products
+    </div>
+
+    <a
+        href="{% url 'home' %}"
+        class="nav-button"
+    >
+        Dashboard
+    </a>
+
+</div>
+
+
+<div class="container">
+
+    <h1>My Products</h1>
+
+
+    <div class="actions">
+
+        <a
+            href="{% url 'add_product' %}"
+            class="button green"
+        >
+            + Add Product
+        </a>
+
+
+        <a
+            href="{% url 'categories' %}"
+            class="button dark"
+        >
+            Manage Categories
+        </a>
+
+
+        <a
+            href="{% url 'public_store' store.slug %}"
+            class="button dark"
+        >
+            View My Store
+        </a>
+
+    </div>
+
+
+    {% if products %}
+
+        <div class="product-grid">
+
+            {% for product in products %}
+
+                <div class="product">
+
+                    {% if product.image %}
+
+                        <img
+                            src="{{ product.image.url }}"
+                            alt="{{ product.name }}"
+                            class="product-image"
+                        >
+
+                    {% else %}
+
+                        <div class="no-image">
+                            No image
+                        </div>
+
+                    {% endif %}
+
+
+                    {% if product.category %}
+
+                        <div class="category">
+                            {{ product.category.name }}
+                        </div>
+
+                    {% endif %}
+
+
+                    <h2>
+                        {{ product.name }}
+                    </h2>
+
+
+                    {% if product.description %}
+
+                        <p class="description">
+                            {{ product.description }}
+                        </p>
+
+                    {% endif %}
+
+
+                    <div class="price">
+                        UGX {{ product.price }}
+                    </div>
+
+
+                    <div class="stock">
+                        Stock: {{ product.stock }}
+                    </div>
+
+
+                    {% if product.is_available and product.stock > 0 %}
+
+                        <div class="available">
+                            Available
+                        </div>
+
+                    {% else %}
+
+                        <div class="unavailable">
+                            Not Available
+                        </div>
+
+                    {% endif %}
+
+
+                    <div class="product-actions">
+
+                        <a
+                            href="{% url 'edit_product' product.id %}"
+                            class="edit-button"
+                        >
+                            Edit
+                        </a>
+
+
+                        <form
+                            method="POST"
+                            action="{% url 'delete_product' product.id %}"
+                            style="flex: 1;"
+                        >
+
+                            {% csrf_token %}
+
+                            <button
+                                type="submit"
+                                class="delete-button"
+                                onclick="return confirm('Delete this product?');"
+                            >
+                                Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+
+            <h2>
+                No products yet
+            </h2>
+
+            <p>
+                Add your first product to your store.
+            </p>
+
+            <a
+                href="{% url 'add_product' %}"
+                class="button green"
+            >
+                Add Product
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+
+</html>

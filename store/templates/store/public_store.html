@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ store.name }}</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f5f5f5;
+            color: #222;
+        }
+
+        .cover {
+            width: 100%;
+            height: 260px;
+            background: #ddd;
+            overflow: hidden;
+        }
+
+        .cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .top-button {
+            text-decoration: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .cart-button {
+            background: #25D366;
+        }
+
+        .share-button {
+            background: #555;
+        }
+
+        .header {
+            background: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            width: 90px;
+            height: 90px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+            margin-top: -75px;
+            position: relative;
+            background: white;
+        }
+
+        .header h1 {
+            margin: 15px 0 8px;
+            font-size: 34px;
+        }
+
+        .header p {
+            color: #666;
+            margin: 6px 0;
+        }
+
+        .store-link-box {
+            max-width: 700px;
+            margin: 18px auto 0;
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 7px;
+            word-break: break-all;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .search-area {
+            max-width: 1100px;
+            margin: 25px auto 0;
+            padding: 20px;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 220px;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .search-button {
+            padding: 13px 20px;
+            border: none;
+            border-radius: 7px;
+            background: #25D366;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .category-area {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px 10px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .category-link {
+            text-decoration: none;
+            background: white;
+            color: #333;
+            border: 1px solid #ddd;
+            padding: 9px 14px;
+            border-radius: 20px;
+        }
+
+        .category-link.active {
+            background: #25D366;
+            color: white;
+            border-color: #25D366;
+        }
+
+        .products {
+            max-width: 1100px;
+            margin: 15px auto 40px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .product {
+            background: white;
+            padding: 18px;
+            border-radius: 10px;
+            box-shadow:
+                0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 210px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .no-image {
+            height: 210px;
+            background: #eee;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #777;
+        }
+
+        .category-name {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #777;
+        }
+
+        .product h2 {
+            margin: 7px 0;
+            font-size: 20px;
+        }
+
+        .description {
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .price {
+            font-weight: bold;
+            font-size: 19px;
+            margin-top: 12px;
+        }
+
+        .stock {
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .product-button {
+            flex: 1;
+            text-align: center;
+            padding: 11px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .details-button {
+            background: #333;
+            color: white;
+        }
+
+        .add-cart-button {
+            width: 100%;
+            padding: 11px;
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .empty {
+            text-align: center;
+            grid-column: 1 / -1;
+            background: white;
+            padding: 50px 20px;
+            border-radius: 10px;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #777;
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+{% if store.cover_image %}
+
+    <div class="cover">
+
+        <img
+            src="{{ store.cover_image.url }}"
+            alt="{{ store.name }} cover"
+        >
+
+    </div>
+
+{% endif %}
+
+
+<div class="top-bar">
+
+    <a
+        href="{{ whatsapp_share_url }}"
+        class="top-button share-button"
+        target="_blank"
+    >
+        Share Store
+    </a>
+
+
+    <a
+        href="{% url 'cart' %}"
+        class="top-button cart-button"
+    >
+
+        Cart
+
+        {% if cart_count > 0 %}
+
+            ({{ cart_count }})
+
+        {% endif %}
+
+    </a>
+
+</div>
+
+
+<div class="header">
+
+    {% if store.logo %}
+
+        <img
+            src="{{ store.logo.url }}"
+            alt="{{ store.name }} logo"
+            class="logo"
+        >
+
+    {% endif %}
+
+
+    <h1>
+        {{ store.name }}
+    </h1>
+
+
+    {% if store.description %}
+
+        <p>
+            {{ store.description }}
+        </p>
+
+    {% endif %}
+
+
+    {% if store.location %}
+
+        <p>
+            {{ store.location }}
+        </p>
+
+    {% endif %}
+
+
+    <div class="store-link-box">
+
+        {{ store_url }}
+
+    </div>
+
+</div>
+
+
+<!-- Search -->
+<div class="search-area">
+
+    <form
+        method="GET"
+        class="search-form"
+    >
+
+        <input
+            type="text"
+            name="q"
+            value="{{ search_query }}"
+            placeholder="Search products..."
+            class="search-input"
+        >
+
+        {% if selected_category %}
+
+            <input
+                type="hidden"
+                name="category"
+                value="{{ selected_category }}"
+            >
+
+        {% endif %}
+
+        <button
+            type="submit"
+            class="search-button"
+        >
+            Search
+        </button>
+
+    </form>
+
+</div>
+
+
+<!-- Categories -->
+{% if categories %}
+
+    <div class="category-area">
+
+        <a
+            href="{% url 'public_store' store.slug %}"
+            class="category-link {% if not selected_category %}active{% endif %}"
+        >
+            All
+        </a>
+
+
+        {% for category in categories %}
+
+            <a
+                href="?category={{ category.id }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}"
+                class="category-link {% if selected_category == category.id|stringformat:'s' %}active{% endif %}"
+            >
+                {{ category.name }}
+            </a>
+
+        {% endfor %}
+
+    </div>
+
+{% endif %}
+
+
+<!-- Products -->
+<div class="products">
+
+    {% for product in products %}
+
+        <div class="product">
+
+            {% if product.image %}
+
+                <img
+                    src="{{ product.image.url }}"
+                    alt="{{ product.name }}"
+                    class="product-image"
+                >
+
+            {% else %}
+
+                <div class="no-image">
+                    No image
+                </div>
+
+            {% endif %}
+
+
+            {% if product.category %}
+
+                <div class="category-name">
+                    {{ product.category.name }}
+                </div>
+
+            {% endif %}
+
+
+            <h2>
+                {{ product.name }}
+            </h2>
+
+
+            {% if product.description %}
+
+                <p class="description">
+                    {{ product.description|truncatechars:100 }}
+                </p>
+
+            {% endif %}
+
+
+            <div class="price">
+                UGX {{ product.price }}
+            </div>
+
+
+            <div class="stock">
+                {{ product.stock }} available
+            </div>
+
+
+            <div class="product-actions">
+
+                <a
+                    href="{% url 'product_detail' store.slug product.id %}"
+                    class="product-button details-button"
+                >
+                    View Details
+                </a>
+
+            </div>
+
+
+            <form
+                method="POST"
+                action="{% url 'add_to_cart' product.id %}"
+            >
+
+                {% csrf_token %}
+
+                <button
+                    type="submit"
+                    class="add-cart-button"
+                >
+                    Add to Cart
+                </button>
+
+            </form>
+
+        </div>
+
+    {% empty %}
+
+        <div class="empty">
+
+            {% if search_query %}
+
+                <h2>
+                    No products found
+                </h2>
+
+                <p>
+                    Nothing matched "{{ search_query }}".
+                </p>
+
+                <a
+                    href="{% url 'public_store' store.slug %}"
+                    class="product-button details-button"
+                >
+                    Show All Products
+                </a>
+
+            {% else %}
+
+                <h2>
+                    No products yet
+                </h2>
+
+                <p>
+                    This store hasn't added any
+                    available products.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+
+<div class="footer">
+
+    Powered by WhatsApp Store Builder
+
+</div>
+
+
+</body>
+
+</html>
