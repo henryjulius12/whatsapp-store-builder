@@ -1317,32 +1317,161 @@ def update_order_status(request, order_id):
         store=store,
     )
 
-    if request.method == "POST":
+    if request.method != "POST":
+        return redirect("orders")
 
-        new_status = request.POST.get(
-            "status",
-            ""
+    new_status = request.POST.get(
+        "status",
+        "",
+    )
+
+    allowed_statuses = {
+        choice[0]
+        for choice in Order.STATUS_CHOICES
+    }
+
+    if new_status not in allowed_statuses:
+        messages.error(
+            request,
+            "Invalid order status."
+        )
+        return redirect("orders")
+
+    old_status = order.status
+
+    # No inventory work is needed when the status is unchanged.
+    if new_status == old_status:
+        messages.info(
+            request,
+            f"Order #{order.id} is already marked as "
+            f"{order.get_status_display()}."
+        )
+        return redirect("orders")
+
+    # Inventory was deducted when the order was created.
+    #
+    # Therefore:
+    #   normal status -> cancelled  = return stock
+    #   cancelled -> normal status  = reserve stock again
+    #
+    # Everything happens inside one transaction so the product
+    # stock cannot be changed halfway through a status update.
+
+    with transaction.atomic():
+
+        locked_order = (
+            Order.objects
+            .select_for_update()
+            .get(
+                id=order.id,
+                store=store,
+            )
         )
 
-        allowed_statuses = {
-            choice[0]
-            for choice in Order.STATUS_CHOICES
-        }
-
-        if new_status in allowed_statuses:
-
-            order.status = new_status
-
-            order.save(
-                update_fields=[
-                    "status"
-                ]
+        order_items = list(
+            locked_order.items.select_related(
+                "product"
             )
+        )
 
-            messages.success(
-                request,
-                f"Order #{order.id} status updated."
-            )
+        # ======================================================
+        # CANCELLING AN ORDER -> RETURN ITEMS TO STOCK
+        # ======================================================
+
+        if new_status == "cancelled":
+
+            # Only return stock if the order was not already cancelled.
+            if old_status != "cancelled":
+
+                for item in order_items:
+
+                    product = (
+                        Product.objects
+                        .select_for_update()
+                        .get(
+                            id=item.product.id
+                        )
+                    )
+
+                    product.stock += item.quantity
+
+                    # Restocking an item makes it available again.
+                    if product.stock > 0:
+                        product.is_available = True
+
+                    product.save(
+                        update_fields=[
+                            "stock",
+                            "is_available",
+                        ]
+                    )
+
+        # ======================================================
+        # REOPENING A CANCELLED ORDER -> RESERVE STOCK AGAIN
+        # ======================================================
+
+        elif old_status == "cancelled":
+
+            for item in order_items:
+
+                product = (
+                    Product.objects
+                    .select_for_update()
+                    .get(
+                        id=item.product.id
+                    )
+                )
+
+                if product.stock < item.quantity:
+
+                    messages.error(
+                        request,
+                        f"Order #{locked_order.id} cannot be reopened. "
+                        f"There is not enough stock for "
+                        f"{product.name}."
+                    )
+
+                    return redirect("orders")
+
+            # All products have enough stock, so reserve them.
+            for item in order_items:
+
+                product = (
+                    Product.objects
+                    .select_for_update()
+                    .get(
+                        id=item.product.id
+                    )
+                )
+
+                product.stock -= item.quantity
+
+                if product.stock <= 0:
+
+                    product.stock = 0
+                    product.is_available = False
+
+                product.save(
+                    update_fields=[
+                        "stock",
+                        "is_available",
+                    ]
+                )
+
+        locked_order.status = new_status
+
+        locked_order.save(
+            update_fields=[
+                "status"
+            ]
+        )
+
+    messages.success(
+        request,
+        f"Order #{order.id} moved from "
+        f"{dict(Order.STATUS_CHOICES).get(old_status, old_status)} "
+        f"to {dict(Order.STATUS_CHOICES).get(new_status, new_status)}."
+    )
 
     return redirect("orders")
 
