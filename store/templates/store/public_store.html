@@ -23,10 +23,6 @@
             color: inherit;
         }
 
-        /* =========================
-           TOP NAVIGATION
-        ========================= */
-
         .topbar {
             position: sticky;
             top: 0;
@@ -68,6 +64,26 @@
             text-overflow: ellipsis;
         }
 
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-button {
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 9px 11px;
+            border-radius: 10px;
+        }
+
+        .share-button {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
         .cart-btn {
             background: #111827;
             color: #ffffff;
@@ -78,13 +94,9 @@
             white-space: nowrap;
         }
 
-        /* =========================
-           STORE HERO
-        ========================= */
-
         .hero {
             position: relative;
-            min-height: 260px;
+            min-height: 280px;
             background: #111827;
             overflow: hidden;
         }
@@ -104,7 +116,7 @@
             background: linear-gradient(
                 to bottom,
                 rgba(0,0,0,0.15),
-                rgba(0,0,0,0.75)
+                rgba(0,0,0,0.78)
             );
         }
 
@@ -112,7 +124,7 @@
             position: relative;
             z-index: 2;
             max-width: 1200px;
-            min-height: 260px;
+            min-height: 280px;
             margin: auto;
             padding: 35px 18px;
             display: flex;
@@ -150,9 +162,23 @@
             color: rgba(255,255,255,0.82) !important;
         }
 
-        /* =========================
-           MAIN CONTENT
-        ========================= */
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-top: 16px;
+        }
+
+        .hero-share {
+            border: none;
+            cursor: pointer;
+            background: white;
+            color: #111827;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: 800;
+            font-size: 13px;
+        }
 
         .container {
             max-width: 1200px;
@@ -197,10 +223,6 @@
             cursor: pointer;
         }
 
-        /* =========================
-           CATEGORIES
-        ========================= */
-
         .categories {
             display: flex;
             gap: 8px;
@@ -229,10 +251,6 @@
             border-color: #111827;
         }
 
-        /* =========================
-           STORE INFO
-        ========================= */
-
         .store-info {
             background: white;
             border: 1px solid #e5e7eb;
@@ -247,9 +265,44 @@
             color: #4b5563;
         }
 
-        /* =========================
-           PRODUCTS
-        ========================= */
+        .share-box {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 22px;
+        }
+
+        .share-box-title {
+            font-size: 15px;
+            font-weight: 800;
+            margin-bottom: 9px;
+        }
+
+        .share-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .share-input {
+            flex: 1;
+            min-width: 0;
+            padding: 11px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            background: #f9fafb;
+            font-size: 13px;
+        }
+
+        .copy-button {
+            border: none;
+            cursor: pointer;
+            background: #111827;
+            color: white;
+            padding: 0 14px;
+            border-radius: 10px;
+            font-weight: 700;
+        }
 
         .section-title {
             display: flex;
@@ -365,10 +418,6 @@
             font-weight: 700;
         }
 
-        /* =========================
-           EMPTY STATE
-        ========================= */
-
         .empty {
             background: white;
             border: 1px solid #e5e7eb;
@@ -377,10 +426,6 @@
             text-align: center;
             color: #6b7280;
         }
-
-        /* =========================
-           FLOATING CART
-        ========================= */
 
         .floating-cart {
             position: fixed;
@@ -404,10 +449,6 @@
             box-shadow: 0 10px 25px rgba(0,0,0,0.18);
         }
 
-        /* =========================
-           FOOTER
-        ========================= */
-
         footer {
             text-align: center;
             padding: 30px 18px 80px;
@@ -415,19 +456,11 @@
             font-size: 13px;
         }
 
-        /* =========================
-           TABLET
-        ========================= */
-
         @media (max-width: 1000px) {
             .products {
                 grid-template-columns: repeat(3, minmax(0, 1fr));
             }
         }
-
-        /* =========================
-           MOBILE
-        ========================= */
 
         @media (max-width: 700px) {
             .nav {
@@ -443,17 +476,25 @@
                 font-size: 15px;
             }
 
+            .nav-actions {
+                gap: 5px;
+            }
+
+            .share-button {
+                display: block;
+            }
+
             .cart-btn {
                 padding: 9px 11px;
                 font-size: 13px;
             }
 
             .hero {
-                min-height: 230px;
+                min-height: 250px;
             }
 
             .hero-content {
-                min-height: 230px;
+                min-height: 250px;
                 padding: 28px 15px;
             }
 
@@ -466,8 +507,24 @@
                 font-size: 27px;
             }
 
+            .hero-actions {
+                margin-top: 13px;
+            }
+
+            .hero-share {
+                padding: 9px 12px;
+            }
+
             .container {
                 padding: 18px 14px 35px;
+            }
+
+            .share-row {
+                flex-direction: column;
+            }
+
+            .copy-button {
+                height: 44px;
             }
 
             .products {
@@ -513,13 +570,17 @@
             .price {
                 font-size: 14px;
             }
+
+            .brand-name {
+                max-width: 120px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-    <!-- TOP NAVIGATION -->
+    <!-- NAVIGATION -->
     <header class="topbar">
         <div class="nav">
 
@@ -541,18 +602,30 @@
 
             </a>
 
-            <a href="/cart/" class="cart-btn">
-                🛒 Cart
-                {% if cart_count %}
-                    ({{ cart_count }})
-                {% endif %}
-            </a>
+            <div class="nav-actions">
+
+                <button
+                    type="button"
+                    class="nav-button share-button"
+                    onclick="shareStore()"
+                >
+                    Share
+                </button>
+
+                <a href="/cart/" class="cart-btn">
+                    🛒 Cart
+                    {% if cart_count %}
+                        ({{ cart_count }})
+                    {% endif %}
+                </a>
+
+            </div>
 
         </div>
     </header>
 
 
-    <!-- STORE HERO -->
+    <!-- HERO -->
     <section class="hero">
 
         {% if store.cover_image %}
@@ -586,6 +659,18 @@
                     📍 {{ store.location }}
                 </p>
             {% endif %}
+
+            <div class="hero-actions">
+
+                <button
+                    type="button"
+                    class="hero-share"
+                    onclick="shareStore()"
+                >
+                    📤 Share Store
+                </button>
+
+            </div>
 
         </div>
 
@@ -673,13 +758,45 @@
         {% endif %}
 
 
+        <!-- SHARE STORE -->
+        <section class="share-box">
+
+            <div class="share-box-title">
+                Share this store
+            </div>
+
+            <div class="share-row">
+
+                <input
+                    type="text"
+                    class="share-input"
+                    id="storeLink"
+                    readonly
+                    value="{{ request.scheme }}://{{ request.get_host }}/store/{{ store.slug }}/"
+                >
+
+                <button
+                    type="button"
+                    class="copy-button"
+                    onclick="copyStoreLink()"
+                    id="copyButton"
+                >
+                    Copy Link
+                </button>
+
+            </div>
+
+        </section>
+
+
         <!-- PRODUCTS HEADER -->
         <div class="section-title">
 
             <h2>Products</h2>
 
             <span class="product-count">
-                {{ products|length }} item{{ products|length|pluralize }}
+                {{ products|length }}
+                item{{ products|length|pluralize }}
             </span>
 
         </div>
@@ -718,9 +835,11 @@
                                 {% endif %}
 
                                 {% if product.stock > 0 and product.stock <= 5 %}
+
                                     <span class="stock-badge">
                                         Only {{ product.stock }} left
                                     </span>
+
                                 {% endif %}
 
                             </div>
@@ -820,10 +939,94 @@
     {% endif %}
 
 
-    <!-- FOOTER -->
     <footer>
         Powered by WhatsApp Store Builder
     </footer>
+
+
+    <!-- SHARE JAVASCRIPT -->
+    <script>
+
+        function getStoreLink() {
+            return window.location.origin + "/store/{{ store.slug }}/";
+        }
+
+
+        async function shareStore() {
+
+            const storeLink = getStoreLink();
+
+            const shareText =
+                "Check out {{ store.name }} on WhatsApp Store Builder:\n" +
+                storeLink;
+
+            if (navigator.share) {
+
+                try {
+
+                    await navigator.share({
+                        title: "{{ store.name }}",
+                        text: shareText,
+                        url: storeLink
+                    });
+
+                    return;
+
+                } catch (error) {
+
+                    // User cancelled sharing.
+                    if (error.name === "AbortError") {
+                        return;
+                    }
+                }
+            }
+
+            const whatsappUrl =
+                "https://wa.me/?text=" +
+                encodeURIComponent(shareText);
+
+            window.open(
+                whatsappUrl,
+                "_blank"
+            );
+        }
+
+
+        async function copyStoreLink() {
+
+            const storeLink = getStoreLink();
+
+            const button =
+                document.getElementById("copyButton");
+
+            try {
+
+                await navigator.clipboard.writeText(storeLink);
+
+                button.textContent = "Copied!";
+
+                setTimeout(function () {
+                    button.textContent = "Copy Link";
+                }, 2000);
+
+            } catch (error) {
+
+                const input =
+                    document.getElementById("storeLink");
+
+                input.select();
+
+                document.execCommand("copy");
+
+                button.textContent = "Copied!";
+
+                setTimeout(function () {
+                    button.textContent = "Copy Link";
+                }, 2000);
+            }
+        }
+
+    </script>
 
 </body>
 </html>
