@@ -87,6 +87,7 @@ def get_cart_items(request):
         cleaned_cart[str(product.id)] = quantity
 
         subtotal = product.price * quantity
+
         total += subtotal
 
         items.append(
@@ -453,8 +454,6 @@ def products(request):
         owner=request.user,
     )
 
-    # All products are kept separately so summary statistics
-    # are not affected by search/filtering.
     all_products = (
         Product.objects
         .filter(store=store)
@@ -464,7 +463,6 @@ def products(request):
 
     products_queryset = all_products
 
-    # Search
     query = request.GET.get(
         "q",
         "",
@@ -477,7 +475,6 @@ def products(request):
             | Q(description__icontains=query)
         )
 
-    # Category filter
     category_id = request.GET.get(
         "category",
         "",
@@ -495,7 +492,6 @@ def products(request):
 
             category_id = ""
 
-    # Real product statistics
     total_count = all_products.count()
 
     available_count = all_products.filter(
@@ -765,7 +761,6 @@ def public_store(
         .order_by("-created_at")
     )
 
-    # Search
     query = request.GET.get(
         "q",
         "",
@@ -778,7 +773,6 @@ def public_store(
             | Q(description__icontains=query)
         )
 
-    # Category filter
     category_id = request.GET.get(
         "category",
         "",
@@ -1147,7 +1141,6 @@ def checkout(request):
 
     store = items[0]["product"].store
 
-    # Make sure the cart does not mix stores.
     for item in items:
 
         if item["product"].store_id != store.id:
@@ -1167,8 +1160,6 @@ def checkout(request):
 
         if form.is_valid():
 
-            # Re-check stock immediately before creating
-            # the order.
             for item in items:
 
                 product = item["product"]
@@ -1207,7 +1198,6 @@ def checkout(request):
                     price=product.price,
                 )
 
-                # Reduce stock after successful order creation.
                 product.stock -= quantity
 
                 if product.stock == 0:
@@ -1220,7 +1210,6 @@ def checkout(request):
                     ]
                 )
 
-            # WhatsApp message
             message_lines = [
                 f"Hello {store.name},",
                 "",
@@ -1278,8 +1267,6 @@ def checkout(request):
                 if character.isdigit()
             )
 
-            # Convert Ugandan local numbers like
-            # 07XXXXXXXX into 256XXXXXXXX.
             if whatsapp_number.startswith("0"):
 
                 whatsapp_number = (
@@ -1345,12 +1332,48 @@ def orders(request):
         .order_by("-created_at")
     )
 
+    total_orders = orders_queryset.count()
+
+    new_orders = orders_queryset.filter(
+        status="new"
+    ).count()
+
+    processing_orders = orders_queryset.filter(
+        status="processing"
+    ).count()
+
+    completed_orders = orders_queryset.filter(
+        status="completed"
+    ).count()
+
+    confirmed_orders = orders_queryset.filter(
+        status="confirmed"
+    ).count()
+
+    cancelled_orders = orders_queryset.filter(
+        status="cancelled"
+    ).count()
+
+    pending_orders = orders_queryset.exclude(
+        status__in=[
+            "completed",
+            "cancelled",
+        ]
+    ).count()
+
     return render(
         request,
         "store/orders.html",
         {
             "store": store,
             "orders": orders_queryset,
+            "total_orders": total_orders,
+            "new_orders": new_orders,
+            "processing_orders": processing_orders,
+            "completed_orders": completed_orders,
+            "confirmed_orders": confirmed_orders,
+            "cancelled_orders": cancelled_orders,
+            "pending_orders": pending_orders,
         },
     )
 
@@ -1432,7 +1455,7 @@ def analytics(request):
         .order_by("-created_at")
     )
 
-    completed_orders = orders_queryset.filter(
+    completed_order_queryset = orders_queryset.filter(
         status="completed"
     )
 
@@ -1442,7 +1465,7 @@ def analytics(request):
         status="new"
     ).count()
 
-    completed_count = completed_orders.count()
+    completed_count = completed_order_queryset.count()
 
     cancelled_count = orders_queryset.filter(
         status="cancelled"
@@ -1450,7 +1473,7 @@ def analytics(request):
 
     total_sales = sum(
         order.total
-        for order in completed_orders
+        for order in completed_order_queryset
     )
 
     pending_sales = sum(
@@ -1463,12 +1486,9 @@ def analytics(request):
         )
     )
 
-    # Best sellers
-    best_sellers = []
-
     product_data = {}
 
-    for order in completed_orders:
+    for order in completed_order_queryset:
 
         for item in order.items.all():
 
@@ -1488,7 +1508,10 @@ def analytics(request):
 
             product_data[product_id][
                 "revenue"
-            ] += item.price * item.quantity
+            ] += (
+                item.price
+                * item.quantity
+            )
 
     best_sellers = sorted(
         product_data.values(),
