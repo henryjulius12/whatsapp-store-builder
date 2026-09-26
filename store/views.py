@@ -142,6 +142,10 @@ def home(request):
             total_categories = store.categories.count()
             total_orders = store.orders.count()
 
+            new_orders = store.orders.filter(
+                status="new"
+            ).count()
+
             recent_orders = store.orders.order_by(
                 "-created_at"
             )[:5]
@@ -154,6 +158,7 @@ def home(request):
                     "total_products": total_products,
                     "total_categories": total_categories,
                     "total_orders": total_orders,
+                    "new_orders": new_orders,
                     "recent_orders": recent_orders,
                 },
             )
@@ -162,7 +167,6 @@ def home(request):
         request,
         "store/home.html",
     )
-
 
 def register(request):
 
