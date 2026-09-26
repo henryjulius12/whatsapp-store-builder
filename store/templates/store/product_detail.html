@@ -1,4 +1,5 @@
 {% load humanize %}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,7 +28,10 @@
             text-decoration: none;
         }
 
-        /* NAVBAR */
+        input,
+        button {
+            font: inherit;
+        }
 
         .navbar {
             min-height: 70px;
@@ -49,6 +53,7 @@
             font-size: 17px;
             font-weight: 800;
             letter-spacing: -0.4px;
+            min-width: 0;
         }
 
         .brand-icon {
@@ -61,6 +66,13 @@
             align-items: center;
             justify-content: center;
             font-weight: 900;
+            flex-shrink: 0;
+        }
+
+        .brand-name {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         .nav-actions {
@@ -73,7 +85,8 @@
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            padding: 9px 13px;
+            min-height: 40px;
+            padding: 0 13px;
             border-radius: 10px;
             background: #252525;
             border: 1px solid #333333;
@@ -87,8 +100,6 @@
             background: #303030;
             color: white;
         }
-
-        /* PAGE */
 
         .page {
             max-width: 1180px;
@@ -104,14 +115,11 @@
             font-size: 13px;
             font-weight: 700;
             margin-bottom: 24px;
-            transition: 0.2s ease;
         }
 
         .back-link:hover {
             color: #111111;
         }
-
-        /* PRODUCT */
 
         .product-card {
             display: grid;
@@ -270,22 +278,60 @@
             text-align: right;
         }
 
-        .actions {
+        .buy-box {
+            margin-top: 2px;
+            padding: 16px;
+            border-radius: 15px;
+            background: #fafafa;
+            border: 1px solid #e9e9e9;
+        }
+
+        .buy-label {
+            display: block;
+            color: #666666;
+            font-size: 11px;
+            font-weight: 800;
+            margin-bottom: 9px;
+        }
+
+        .buy-row {
             display: grid;
+            grid-template-columns: 105px minmax(0, 1fr);
             gap: 10px;
         }
 
+        .quantity-input {
+            width: 100%;
+            height: 52px;
+            border: 1px solid #d8d8d8;
+            border-radius: 12px;
+            background: white;
+            color: #111111;
+            text-align: center;
+            outline: none;
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .quantity-input:focus {
+            border-color: #111111;
+            box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.05);
+        }
+
         .add-button {
-            min-height: 54px;
-            border-radius: 13px;
+            min-height: 52px;
+            border: none;
+            border-radius: 12px;
             background: #111111;
             color: white;
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
-            font-size: 14px;
+            padding: 0 16px;
+            font-size: 13px;
             font-weight: 850;
+            cursor: pointer;
             transition: 0.2s ease;
         }
 
@@ -293,6 +339,19 @@
             background: #252525;
             transform: translateY(-1px);
             box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+        }
+
+        .quantity-note {
+            color: #858585;
+            font-size: 10px;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        .actions {
+            display: grid;
+            gap: 10px;
+            margin-top: 10px;
         }
 
         .cart-button {
@@ -326,8 +385,6 @@
             text-align: center;
         }
 
-        /* UNAVAILABLE */
-
         .unavailable-box {
             padding: 17px;
             border-radius: 13px;
@@ -339,8 +396,6 @@
             text-align: center;
         }
 
-        /* LOWER SECTION */
-
         .store-strip {
             margin-top: 24px;
             background: white;
@@ -351,10 +406,6 @@
             align-items: center;
             justify-content: space-between;
             gap: 20px;
-        }
-
-        .store-strip-info {
-            min-width: 0;
         }
 
         .store-strip-label {
@@ -381,15 +432,12 @@
             border-radius: 10px;
             font-size: 12px;
             font-weight: 800;
-            white-space: nowrap;
             transition: 0.2s ease;
         }
 
         .store-strip-link:hover {
             border-color: #111111;
         }
-
-        /* RESPONSIVE */
 
         @media (max-width: 900px) {
             .product-card {
@@ -417,11 +465,7 @@
                 font-size: 14px;
             }
 
-            .nav-button {
-                padding: 8px 10px;
-            }
-
-            .nav-button span {
+            .nav-button span:last-child {
                 display: none;
             }
 
@@ -452,6 +496,10 @@
                 font-size: 24px;
             }
 
+            .buy-row {
+                grid-template-columns: 92px minmax(0, 1fr);
+            }
+
             .store-strip {
                 flex-direction: column;
                 align-items: stretch;
@@ -470,13 +518,14 @@
 
     <a href="{% url 'public_store' store.slug %}" class="brand">
         <span class="brand-icon">W</span>
-        <span>{{ store.name }}</span>
+        <span class="brand-name">{{ store.name }}</span>
     </a>
 
     <div class="nav-actions">
 
         <a href="{% url 'cart' %}" class="nav-button">
-            🛒 <span>Cart</span>
+            <span>🛒</span>
+            <span>Cart</span>
         </a>
 
     </div>
@@ -492,8 +541,6 @@
 
 
     <section class="product-card">
-
-        <!-- PRODUCT IMAGE -->
 
         <div class="product-visual">
 
@@ -539,8 +586,6 @@
 
         </div>
 
-
-        <!-- PRODUCT INFORMATION -->
 
         <div class="product-info">
 
@@ -609,7 +654,7 @@
                         </span>
 
                         <span class="detail-value">
-                            {{ product.stock }}
+                            {{ product.stock }} unit{{ product.stock|pluralize }}
                         </span>
 
                     </div>
@@ -636,35 +681,80 @@
             </div>
 
 
-            <div class="actions">
+            {% if product.is_available and product.stock > 0 %}
 
-                {% if product.is_available and product.stock > 0 %}
+                <div class="buy-box">
 
-                    <a href="{% url 'add_to_cart' product.id %}"
-                       class="add-button">
-                        🛒 Add to Cart
-                    </a>
+                    <form
+                        method="post"
+                        action="{% url 'add_to_cart' product.id %}"
+                    >
 
-                    <a href="{% url 'cart' %}"
-                       class="cart-button">
+                        {% csrf_token %}
+
+                        <label
+                            for="quantity"
+                            class="buy-label"
+                        >
+                            Choose quantity
+                        </label>
+
+
+                        <div class="buy-row">
+
+                            <input
+                                id="quantity"
+                                type="number"
+                                name="quantity"
+                                value="1"
+                                min="1"
+                                max="{{ product.stock }}"
+                                class="quantity-input"
+                                required
+                            >
+
+
+                            <button
+                                type="submit"
+                                class="add-button"
+                            >
+                                🛒 Add to Cart
+                            </button>
+
+                        </div>
+
+
+                        <div class="quantity-note">
+                            You can add up to {{ product.stock }}
+                            unit{{ product.stock|pluralize }}.
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <div class="actions">
+
+                    <a href="{% url 'cart' %}" class="cart-button">
                         View Cart
                     </a>
 
-                {% else %}
+                </div>
 
-                    <div class="unavailable-box">
-                        This product is currently unavailable.
-                    </div>
+            {% else %}
 
-                {% endif %}
+                <div class="unavailable-box">
+                    This product is currently unavailable.
+                </div>
 
-            </div>
+            {% endif %}
 
 
             <div class="store-note">
-                Add this product to your cart and continue to checkout
-                when you are ready. Orders are completed through WhatsApp
-                with the seller.
+                Choose the quantity you need, add it to your cart,
+                then continue to checkout when you are ready.
+                Orders are completed through WhatsApp with the seller.
             </div>
 
         </div>
@@ -674,7 +764,7 @@
 
     <div class="store-strip">
 
-        <div class="store-strip-info">
+        <div>
 
             <div class="store-strip-label">
                 Shopping at
@@ -686,8 +776,11 @@
 
         </div>
 
-        <a href="{% url 'public_store' store.slug %}"
-           class="store-strip-link">
+
+        <a
+            href="{% url 'public_store' store.slug %}"
+            class="store-strip-link"
+        >
             Browse More Products
         </a>
 
@@ -696,4 +789,4 @@
 </main>
 
 </body>
-</html>
+</html>x
