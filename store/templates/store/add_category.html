@@ -1,95 +1,526 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Add Category</title>
+    <title>Add Category | WhatsApp Store Builder</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         body {
-            font-family: Arial, sans-serif;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+                         BlinkMacSystemFont, "Segoe UI", sans-serif;
             background: #f5f5f5;
-            padding: 40px 20px;
+            color: #111;
+            min-height: 100vh;
         }
 
-        .container {
-            max-width: 500px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
+        a {
+            text-decoration: none;
+            color: inherit;
         }
 
-        input {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0 20px;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
-        button {
-            width: 100%;
-            padding: 13px;
-            background: #25D366;
+        /* NAVBAR */
+        .navbar {
+            height: 70px;
+            background: #111;
             color: white;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
         }
 
-        .back {
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: white;
+            color: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .nav-links a {
+            padding: 9px 12px;
+            border-radius: 9px;
+            color: #bdbdbd;
+            font-size: 13px;
+            font-weight: 650;
+            transition: 0.2s ease;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            background: #252525;
+            color: white;
+        }
+
+        /* PAGE */
+        .page {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 42px 5%;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #707070;
+            font-size: 13px;
+            font-weight: 650;
+            margin-bottom: 22px;
+        }
+
+        .back-link:hover {
+            color: #111;
+        }
+
+        .page-grid {
+            display: grid;
+            grid-template-columns: 1.35fr 0.85fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        /* MAIN CARD */
+        .card {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 22px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.055);
+        }
+
+        .form-card {
+            padding: 34px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 999px;
+            background: #f0f0f0;
+            color: #555;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+
+        .form-card h1 {
+            font-size: 34px;
+            line-height: 1.08;
+            letter-spacing: -1.5px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #737373;
+            font-size: 14px;
+            line-height: 1.65;
+            margin-bottom: 30px;
+            max-width: 600px;
+        }
+
+        .field {
+            margin-bottom: 24px;
+        }
+
+        .field label {
             display: block;
-            text-align: center;
-            margin-top: 15px;
+            margin-bottom: 9px;
+            font-size: 13px;
+            font-weight: 800;
+            color: #222;
         }
 
-    </style>
+        .field input {
+            width: 100%;
+            height: 52px;
+            border: 1px solid #dcdcdc;
+            border-radius: 12px;
+            background: #fafafa;
+            padding: 0 15px;
+            outline: none;
+            color: #111;
+            font-size: 14px;
+            transition: 0.2s ease;
+        }
 
+        .field input:focus {
+            border-color: #111;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.06);
+        }
+
+        .error {
+            margin-top: 8px;
+            color: #ae2222;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .non-field-error {
+            padding: 13px 14px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            background: #fff3f3;
+            border: 1px solid #efd2d2;
+            color: #9e2222;
+            font-size: 13px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .button {
+            min-height: 48px;
+            padding: 0 18px;
+            border-radius: 12px;
+            border: 1px solid #dcdcdc;
+            font-size: 13px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .button-primary {
+            flex: 1;
+            background: #111;
+            border-color: #111;
+            color: white;
+        }
+
+        .button-primary:hover {
+            background: #252525;
+            transform: translateY(-1px);
+            box-shadow: 0 9px 20px rgba(0, 0, 0, 0.13);
+        }
+
+        .button-secondary {
+            background: white;
+            color: #222;
+        }
+
+        .button-secondary:hover {
+            border-color: #111;
+            transform: translateY(-1px);
+        }
+
+        /* SIDE PANEL */
+        .side-card {
+            overflow: hidden;
+        }
+
+        .side-top {
+            background: #111;
+            color: white;
+            padding: 28px;
+        }
+
+        .side-top h2 {
+            font-size: 22px;
+            letter-spacing: -0.7px;
+            margin-bottom: 8px;
+        }
+
+        .side-top p {
+            color: #bdbdbd;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .tips {
+            padding: 25px;
+        }
+
+        .tip {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 19px;
+        }
+
+        .tip:last-child {
+            margin-bottom: 0;
+        }
+
+        .tip-icon {
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            background: #f1f1f1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 900;
+        }
+
+        .tip h3 {
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .tip p {
+            color: #747474;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .info-box {
+            margin-top: 25px;
+            padding: 15px;
+            border-radius: 13px;
+            background: #f7f7f7;
+            border: 1px solid #e9e9e9;
+            color: #666;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        /* MOBILE */
+        @media (max-width: 900px) {
+            .page-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .side-card {
+                order: 2;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .navbar {
+                height: auto;
+                min-height: 66px;
+                padding: 12px 18px;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .nav-links {
+                width: 100%;
+                overflow-x: auto;
+                padding-bottom: 3px;
+            }
+
+            .nav-links a {
+                white-space: nowrap;
+            }
+
+            .page {
+                padding: 28px 18px 45px;
+            }
+
+            .form-card {
+                padding: 24px;
+            }
+
+            .form-card h1 {
+                font-size: 30px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .button-primary {
+                flex: none;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container">
+<nav class="navbar">
 
-    <h1>
-        Add Category
-    </h1>
-
-    <p>
-        Create a category for {{ store.name }}.
-    </p>
-
-    <form method="POST">
-
-        {% csrf_token %}
-
-        {{ form.as_p }}
-
-        <button type="submit">
-            Create Category
-        </button>
-
-    </form>
-
-    <a
-        href="{% url 'categories' %}"
-        class="back"
-    >
-        Back to Categories
+    <a href="{% url 'home' %}" class="brand">
+        <span class="brand-icon">W</span>
+        <span>WhatsApp Store Builder</span>
     </a>
 
-</div>
+    <div class="nav-links">
+        <a href="{% url 'home' %}">Dashboard</a>
+        <a href="{% url 'products' %}">Products</a>
+        <a href="{% url 'categories' %}" class="active">Categories</a>
+        <a href="{% url 'orders' %}">Orders</a>
+        <a href="{% url 'analytics' %}">Analytics</a>
+    </div>
+
+</nav>
+
+
+<main class="page">
+
+    <a href="{% url 'categories' %}" class="back-link">
+        ← Back to Categories
+    </a>
+
+    <div class="page-grid">
+
+        <!-- FORM -->
+        <section class="card form-card">
+
+            <div class="eyebrow">Store organization</div>
+
+            <h1>Add a Category</h1>
+
+            <p class="subtitle">
+                Create a category to organize your products and make it
+                easier for customers to browse your store.
+            </p>
+
+            {% if form.non_field_errors %}
+                <div class="non-field-error">
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div class="field">
+                    <label for="{{ form.name.id_for_label }}">
+                        Category name
+                    </label>
+
+                    {{ form.name }}
+
+                    {% if form.name.errors %}
+                        <div class="error">
+                            {% for error in form.name.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="actions">
+
+                    <a href="{% url 'categories' %}"
+                       class="button button-secondary">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="button button-primary">
+                        Create Category
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- SIDE INFORMATION -->
+        <aside class="card side-card">
+
+            <div class="side-top">
+                <h2>Keep your store organized</h2>
+
+                <p>
+                    Categories help customers quickly find the products
+                    they are looking for.
+                </p>
+            </div>
+
+            <div class="tips">
+
+                <div class="tip">
+                    <div class="tip-icon">1</div>
+
+                    <div>
+                        <h3>Use clear names</h3>
+
+                        <p>
+                            Choose simple names such as Shoes, Dresses,
+                            Phones, Accessories or Electronics.
+                        </p>
+                    </div>
+                </div>
+
+
+                <div class="tip">
+                    <div class="tip-icon">2</div>
+
+                    <div>
+                        <h3>Keep categories useful</h3>
+
+                        <p>
+                            Create categories based on how your customers
+                            naturally browse your products.
+                        </p>
+                    </div>
+                </div>
+
+
+                <div class="tip">
+                    <div class="tip-icon">3</div>
+
+                    <div>
+                        <h3>Add products afterwards</h3>
+
+                        <p>
+                            Once the category is created, you can assign
+                            products to it from your product management page.
+                        </p>
+                    </div>
+                </div>
+
+
+                <div class="info-box">
+                    A well-organized store makes your product catalogue
+                    easier to understand and can make browsing simpler
+                    for customers.
+                </div>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</main>
 
 </body>
-
 </html>

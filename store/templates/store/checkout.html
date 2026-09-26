@@ -1,161 +1,838 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Checkout - {{ store.name }}</title>
+    <title>Checkout | WhatsApp Store Builder</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         body {
-            font-family: Arial, sans-serif;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+                         BlinkMacSystemFont, "Segoe UI", sans-serif;
             background: #f5f5f5;
-            margin: 0;
-            padding: 30px 20px;
+            color: #111111;
+            min-height: 100vh;
         }
 
-        .container {
-            max-width: 700px;
-            margin: auto;
-        }
-
-        .box {
-            background: white;
-            padding: 25px;
-            margin-bottom: 20px;
-            border-radius: 10px;
+        a {
+            text-decoration: none;
+            color: inherit;
         }
 
         input,
-        textarea {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0 15px;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
+        textarea,
         button {
-            width: 100%;
-            padding: 14px;
-            background: #25D366;
+            font: inherit;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            min-height: 70px;
+            background: #111111;
             color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 17px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+        }
+
+        .brand-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: white;
+            color: #111111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+        }
+
+        .secure-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #bcbcbc;
+            font-size: 12px;
+            font-weight: 650;
+        }
+
+        .secure-icon {
+            width: 25px;
+            height: 25px;
+            border-radius: 8px;
+            background: #252525;
+            border: 1px solid #333333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* PAGE */
+
+        .page {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 42px 5% 70px;
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: #6d6d6d;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 22px;
+        }
+
+        .back-link:hover {
+            color: #111111;
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 7px 11px;
+            border-radius: 999px;
+            background: #eaeaea;
+            color: #606060;
+            font-size: 10px;
+            font-weight: 850;
+            text-transform: uppercase;
+            letter-spacing: 0.55px;
+            margin-bottom: 13px;
+        }
+
+        .page-header h1 {
+            font-size: 40px;
+            line-height: 1.05;
+            letter-spacing: -2px;
+            margin-bottom: 9px;
+        }
+
+        .page-header p {
+            color: #737373;
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        /* LAYOUT */
+
+        .checkout-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.7fr);
+            gap: 26px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #e5e5e5;
+            border-radius: 22px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.055);
+        }
+
+        /* FORM CARD */
+
+        .form-card {
+            padding: 30px;
+        }
+
+        .section-title {
+            margin-bottom: 23px;
+        }
+
+        .section-title h2 {
+            font-size: 19px;
+            letter-spacing: -0.6px;
+            margin-bottom: 6px;
+        }
+
+        .section-title p {
+            color: #777777;
+            font-size: 12px;
+            line-height: 1.55;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 19px;
+        }
+
+        .field {
+            margin-bottom: 19px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #222222;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .required {
+            color: #777777;
+        }
+
+        .field input,
+        .field textarea {
+            width: 100%;
+            border: 1px solid #dcdcdc;
+            border-radius: 12px;
+            background: #fafafa;
+            color: #111111;
+            padding: 12px 14px;
+            outline: none;
+            font-size: 14px;
+            transition: 0.2s ease;
+        }
+
+        .field input {
+            height: 51px;
+        }
+
+        .field textarea {
+            min-height: 115px;
+            resize: vertical;
+            line-height: 1.55;
+        }
+
+        .field input:focus,
+        .field textarea:focus {
+            border-color: #111111;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.055);
+        }
+
+        .field-errors {
+            margin-top: 7px;
+            color: #b42318;
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .non-field-errors {
+            margin-bottom: 20px;
+            padding: 13px 14px;
+            border-radius: 12px;
+            background: #fff3f3;
+            border: 1px solid #efd2d2;
+            color: #9d2222;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .checkout-note {
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            padding: 14px;
+            margin: 4px 0 22px;
+            border-radius: 13px;
+            background: #f7f7f7;
+            border: 1px solid #e9e9e9;
+        }
+
+        .checkout-note-icon {
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+            border-radius: 9px;
+            background: #e9e9e9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        .checkout-note strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+
+        .checkout-note span {
+            color: #707070;
+            font-size: 11px;
+            line-height: 1.55;
+        }
+
+        .submit-button {
+            width: 100%;
+            min-height: 53px;
             border: none;
-            border-radius: 6px;
-            font-size: 16px;
+            border-radius: 13px;
+            background: #111111;
+            color: white;
+            font-size: 14px;
+            font-weight: 850;
             cursor: pointer;
+            transition: 0.2s ease;
         }
 
-        .item {
-            padding: 12px 0;
-            border-bottom: 1px solid #eee;
+        .submit-button:hover {
+            background: #252525;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
         }
 
-        .total {
-            font-size: 20px;
-            font-weight: bold;
-            margin-top: 15px;
+        .cancel-link {
+            display: block;
+            text-align: center;
+            margin-top: 14px;
+            color: #707070;
+            font-size: 12px;
+            font-weight: 700;
         }
 
-        .errorlist {
-            color: #d00;
+        .cancel-link:hover {
+            color: #111111;
+        }
+
+        /* ORDER SUMMARY */
+
+        .summary-card {
+            position: sticky;
+            top: 94px;
+            overflow: hidden;
+        }
+
+        .summary-header {
+            padding: 24px 25px;
+            background: #111111;
+            color: white;
+        }
+
+        .summary-header h2 {
+            font-size: 18px;
+            letter-spacing: -0.5px;
+            margin-bottom: 5px;
+        }
+
+        .summary-header p {
+            color: #bcbcbc;
+            font-size: 11px;
+        }
+
+        .summary-body {
+            padding: 22px 25px 25px;
+        }
+
+        .product-list {
+            display: grid;
+            gap: 14px;
+            margin-bottom: 21px;
+        }
+
+        .summary-product {
+            display: grid;
+            grid-template-columns: 46px minmax(0, 1fr) auto;
+            gap: 11px;
+            align-items: center;
+        }
+
+        .summary-image {
+            width: 46px;
+            height: 46px;
+            border-radius: 11px;
+            overflow: hidden;
+            background: #efefef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #888888;
+            font-size: 8px;
+            font-weight: 700;
+        }
+
+        .summary-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .summary-product-info {
+            min-width: 0;
+        }
+
+        .summary-product-name {
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-bottom: 3px;
+        }
+
+        .summary-product-quantity {
+            color: #7a7a7a;
+            font-size: 10px;
+        }
+
+        .summary-product-price {
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e9e9e9;
+            margin: 18px 0;
+        }
+
+        .summary-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 12px;
+            color: #707070;
+            font-size: 12px;
+        }
+
+        .summary-line strong {
+            color: #111111;
+        }
+
+        .total-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+        }
+
+        .total-line span {
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .total-line strong {
+            font-size: 23px;
+            letter-spacing: -0.7px;
         }
 
         .whatsapp-note {
-            background: #eafaf0;
-            padding: 12px;
-            border-radius: 6px;
-            margin-bottom: 20px;
+            margin-top: 20px;
+            padding: 14px;
+            background: #f7f7f7;
+            border: 1px solid #e9e9e9;
+            border-radius: 13px;
+            color: #6e6e6e;
+            font-size: 11px;
+            line-height: 1.55;
+            text-align: center;
         }
 
-    </style>
+        /* MOBILE */
 
+        @media (max-width: 900px) {
+            .checkout-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .summary-card {
+                position: static;
+                order: -1;
+            }
+        }
+
+        @media (max-width: 650px) {
+            .navbar {
+                min-height: 66px;
+                padding: 12px 18px;
+            }
+
+            .brand {
+                font-size: 14px;
+            }
+
+            .secure-label {
+                display: none;
+            }
+
+            .page {
+                padding: 29px 18px 50px;
+            }
+
+            .page-header h1 {
+                font-size: 32px;
+                letter-spacing: -1.4px;
+            }
+
+            .form-card {
+                padding: 23px;
+                border-radius: 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .summary-header {
+                padding: 21px;
+            }
+
+            .summary-body {
+                padding: 20px 21px 22px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container">
+<nav class="navbar">
 
-    <h1>
-        Checkout
-    </h1>
+    <a href="{% url 'home' %}" class="brand">
+        <span class="brand-icon">W</span>
+        <span>WhatsApp Store Builder</span>
+    </a>
 
-    <div class="box">
+    <div class="secure-label">
+        <span class="secure-icon">🔒</span>
+        Secure Checkout
+    </div>
 
-        <h2>
-            {{ store.name }}
-        </h2>
+</nav>
 
-        {% for item in cart_items %}
 
-            <div class="item">
+<main class="page">
 
-                <strong>
-                    {{ item.product.name }}
-                </strong>
+    <a href="{% url 'cart' %}" class="back-link">
+        ← Back to Cart
+    </a>
 
-                <br>
+    <div class="page-header">
 
-                Quantity:
-                {{ item.quantity }}
+        <div class="eyebrow">
+            Customer details
+        </div>
 
-                <br>
+        <h1>Complete your order</h1>
 
-                Subtotal:
-                UGX {{ item.subtotal }}
+        <p>
+            Enter your details below so the seller can prepare your order
+            and contact you through WhatsApp.
+        </p>
+
+    </div>
+
+
+    <div class="checkout-layout">
+
+        <!-- CUSTOMER FORM -->
+
+        <section class="card form-card">
+
+            <div class="section-title">
+
+                <h2>Delivery information</h2>
+
+                <p>
+                    Make sure your phone number and location are correct.
+                </p>
 
             </div>
 
-        {% endfor %}
 
-        <div class="total">
+            {% if form.non_field_errors %}
 
-            Total:
-            UGX {{ total }}
+                <div class="non-field-errors">
 
-        </div>
+                    {% for error in form.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+
+                </div>
+
+            {% endif %}
+
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                <div class="form-grid">
+
+                    <!-- CUSTOMER NAME -->
+
+                    <div class="field">
+
+                        <label for="{{ form.customer_name.id_for_label }}">
+                            Full name <span class="required">*</span>
+                        </label>
+
+                        {{ form.customer_name }}
+
+                        {% if form.customer_name.errors %}
+
+                            <div class="field-errors">
+                                {% for error in form.customer_name.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- PHONE -->
+
+                    <div class="field">
+
+                        <label for="{{ form.customer_phone.id_for_label }}">
+                            Phone number <span class="required">*</span>
+                        </label>
+
+                        {{ form.customer_phone }}
+
+                        {% if form.customer_phone.errors %}
+
+                            <div class="field-errors">
+                                {% for error in form.customer_phone.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- LOCATION -->
+
+                    <div class="field full">
+
+                        <label for="{{ form.delivery_location.id_for_label }}">
+                            Delivery location <span class="required">*</span>
+                        </label>
+
+                        {{ form.delivery_location }}
+
+                        {% if form.delivery_location.errors %}
+
+                            <div class="field-errors">
+                                {% for error in form.delivery_location.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- NOTE -->
+
+                    <div class="field full">
+
+                        <label for="{{ form.note.id_for_label }}">
+                            Additional note
+                        </label>
+
+                        {{ form.note }}
+
+                        {% if form.note.errors %}
+
+                            <div class="field-errors">
+                                {% for error in form.note.errors %}
+                                    {{ error }}
+                                {% endfor %}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <div class="checkout-note">
+
+                    <div class="checkout-note-icon">
+                        💬
+                    </div>
+
+                    <div>
+
+                        <strong>What's next?</strong>
+
+                        <span>
+                            After placing the order, you'll be connected
+                            to WhatsApp so you can communicate directly
+                            with the seller about your order.
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <button type="submit" class="submit-button">
+                    Place Order & Continue to WhatsApp
+                </button>
+
+
+                <a href="{% url 'cart' %}" class="cancel-link">
+                    Return to cart
+                </a>
+
+            </form>
+
+        </section>
+
+
+        <!-- ORDER SUMMARY -->
+
+        <aside class="card summary-card">
+
+            <div class="summary-header">
+
+                <h2>Order Summary</h2>
+
+                <p>
+                    Review your selected products
+                </p>
+
+            </div>
+
+
+            <div class="summary-body">
+
+                <div class="product-list">
+
+                    {% for item in cart_items %}
+
+                        <div class="summary-product">
+
+                            <div class="summary-image">
+
+                                {% if item.product.image %}
+
+                                    <img
+                                        src="{{ item.product.image.url }}"
+                                        alt="{{ item.product.name }}"
+                                    >
+
+                                {% else %}
+
+                                    No image
+
+                                {% endif %}
+
+                            </div>
+
+
+                            <div class="summary-product-info">
+
+                                <div class="summary-product-name">
+                                    {{ item.product.name }}
+                                </div>
+
+                                <div class="summary-product-quantity">
+                                    Quantity: {{ item.quantity }}
+                                </div>
+
+                            </div>
+
+
+                            <div class="summary-product-price">
+                                {{ item.subtotal|floatformat:2 }}
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <div class="divider"></div>
+
+
+                <div class="summary-line">
+                    <span>Items</span>
+                    <strong>
+                        {{ cart_items|length }}
+                    </strong>
+                </div>
+
+
+                <div class="summary-line">
+                    <span>Delivery</span>
+                    <strong>
+                        Arranged with seller
+                    </strong>
+                </div>
+
+
+                <div class="divider"></div>
+
+
+                <div class="total-line">
+
+                    <span>Total</span>
+
+                    <strong>
+                        {{ total|floatformat:2 }}
+                    </strong>
+
+                </div>
+
+
+                <div class="whatsapp-note">
+
+                    Your order details will be sent through WhatsApp
+                    after checkout so you can communicate directly
+                    with the seller.
+
+                </div>
+
+            </div>
+
+        </aside>
 
     </div>
 
-
-    <div class="box">
-
-        <h2>
-            Delivery Details
-        </h2>
-
-        <div class="whatsapp-note">
-
-            After submitting this form, your order
-            will open in WhatsApp so you can send it
-            directly to the seller.
-
-        </div>
-
-        <form method="POST">
-
-            {% csrf_token %}
-
-            {{ form.as_p }}
-
-            <button type="submit">
-                Order on WhatsApp
-            </button>
-
-        </form>
-
-    </div>
-
-</div>
+</main>
 
 </body>
-
 </html>

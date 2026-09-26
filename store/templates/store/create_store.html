@@ -2,75 +2,1329 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Create Your Store</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Create Your Store | WhatsApp Store Builder</title>
 
     <style>
+        :root {
+            --bg: #f5f7fb;
+            --surface: #ffffff;
+            --surface-soft: #f8fafc;
+            --border: #e7ebf0;
+
+            --text: #111827;
+            --muted: #6b7280;
+            --muted-2: #9ca3af;
+
+            --dark: #111827;
+            --dark-2: #1f2937;
+
+            --green-bg: #ecfdf5;
+            --green-text: #047857;
+
+            --red-bg: #fef2f2;
+            --red-text: #b91c1c;
+
+            --shadow-sm:
+                0 2px 8px rgba(15, 23, 42, 0.04);
+
+            --shadow-md:
+                0 12px 30px rgba(15, 23, 42, 0.07);
+
+            --radius: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f5f5f5;
             margin: 0;
-            padding: 40px 20px;
+
+            font-family:
+                Inter,
+                ui-sans-serif,
+                -apple-system,
+                BlinkMacSystemFont,
+                "Segoe UI",
+                Arial,
+                sans-serif;
+
+            background: var(--bg);
+            color: var(--text);
+
+            line-height: 1.5;
         }
 
-        .container {
-            max-width: 600px;
-            margin: auto;
-            background: white;
-            padding: 30px;
-            border-radius: 10px;
-        }
-
-        h1 {
-            text-align: center;
+        a {
+            color: inherit;
+            text-decoration: none;
         }
 
         input,
-        textarea {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0 15px;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 6px;
+        textarea,
+        select,
+        button {
+            font: inherit;
         }
 
-        button {
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+
+            background: rgba(17, 24, 39, 0.96);
+            backdrop-filter: blur(12px);
+
+            border-bottom:
+                1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-inner {
+            max-width: 1240px;
+            min-height: 68px;
+
+            margin: 0 auto;
+            padding: 0 20px;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+
+            color: #ffffff;
+
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 11px;
+
+            background: #ffffff;
+            color: var(--dark);
+
+            font-size: 18px;
+        }
+
+        .nav-link {
+            color: #d1d5db;
+
+            padding: 8px 11px;
+
+            border-radius: 9px;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            transition: 0.18s ease;
+        }
+
+        .nav-link:hover {
+            background: #1f2937;
+            color: #ffffff;
+        }
+
+        /* =========================
+           PAGE
+        ========================= */
+
+        .container {
             width: 100%;
-            padding: 13px;
-            background: #25D366;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
+            max-width: 1160px;
+
+            margin: 0 auto;
+
+            padding: 34px 20px 70px;
+        }
+
+        .page-header {
+            margin-bottom: 24px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+
+            margin-bottom: 7px;
+
+            color: var(--muted-2);
+
+            font-size: 10px;
+            font-weight: 800;
+
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .page-header h1 {
+            margin: 0 0 7px;
+
+            font-size: 32px;
+            line-height: 1.15;
+
+            letter-spacing: -0.7px;
+        }
+
+        .page-header p {
+            max-width: 680px;
+
+            margin: 0;
+
+            color: var(--muted);
+
+            font-size: 14px;
+        }
+
+        /* =========================
+           LAYOUT
+        ========================= */
+
+        .layout {
+            display: grid;
+
+            grid-template-columns:
+                minmax(0, 1fr)
+                315px;
+
+            gap: 22px;
+
+            align-items: start;
+        }
+
+        /* =========================
+           FORM CARD
+        ========================= */
+
+        .form-card {
+            background: var(--surface);
+
+            border:
+                1px solid var(--border);
+
+            border-radius: var(--radius);
+
+            padding: 26px;
+
+            box-shadow: var(--shadow-sm);
+        }
+
+        .section {
+            margin-bottom: 27px;
+            padding-bottom: 25px;
+
+            border-bottom:
+                1px solid var(--border);
+        }
+
+        .section:last-of-type {
+            margin-bottom: 0;
+            padding-bottom: 0;
+
+            border-bottom: none;
+        }
+
+        .section-heading {
+            margin-bottom: 17px;
+        }
+
+        .section-heading h2 {
+            margin: 0 0 4px;
+
+            font-size: 18px;
+
+            letter-spacing: -0.2px;
+        }
+
+        .section-heading p {
+            margin: 0;
+
+            color: var(--muted);
+
+            font-size: 12px;
+        }
+
+        /* =========================
+           FORM FIELDS
+        ========================= */
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field:last-child {
+            margin-bottom: 0;
+        }
+
+        .field label {
+            display: block;
+
+            margin-bottom: 7px;
+
+            color: var(--text);
+
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        .required {
+            color: var(--red-text);
+        }
+
+        .field input[type="text"],
+        .field input[type="url"],
+        .field input[type="tel"],
+        .field input[type="file"],
+        .field textarea,
+        .field select {
+            width: 100%;
+
+            padding: 12px 13px;
+
+            border:
+                1px solid #d9dee6;
+
+            border-radius: 11px;
+
+            background: #ffffff;
+            color: var(--text);
+
+            outline: none;
+
+            font-size: 13px;
+
+            transition:
+                border-color 0.18s ease,
+                box-shadow 0.18s ease;
+        }
+
+        .field textarea {
+            min-height: 125px;
+
+            resize: vertical;
+        }
+
+        .field input[type="file"] {
+            padding: 10px;
+
             cursor: pointer;
+        }
+
+        .field input:focus,
+        .field textarea:focus,
+        .field select:focus {
+            border-color: #9ca3af;
+
+            box-shadow:
+                0 0 0 3px
+                rgba(156, 163, 175, 0.12);
+        }
+
+        .help-text {
+            margin-top: 6px;
+
+            color: var(--muted-2);
+
+            font-size: 11px;
+            line-height: 1.55;
+        }
+
+        .errorlist {
+            margin: 6px 0 0;
+            padding: 0;
+
+            list-style: none;
+
+            color: var(--red-text);
+
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .two-columns {
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 14px;
+        }
+
+        /* =========================
+           BRANDING UPLOADS
+        ========================= */
+
+        .branding-grid {
+            display: grid;
+
+            grid-template-columns:
+                1fr 1fr;
+
+            gap: 14px;
+        }
+
+        .upload-card {
+            padding: 15px;
+
+            background: var(--surface-soft);
+
+            border:
+                1px solid var(--border);
+
+            border-radius: 14px;
+        }
+
+        .upload-icon {
+            width: 42px;
+            height: 42px;
+
+            display: grid;
+            place-items: center;
+
+            margin-bottom: 10px;
+
+            border-radius: 12px;
+
+            background: #ffffff;
+
+            border:
+                1px solid var(--border);
+
+            font-size: 19px;
+        }
+
+        .upload-title {
+            margin-bottom: 4px;
+
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .upload-description {
+            margin-bottom: 12px;
+
+            color: var(--muted);
+
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        /* =========================
+           BUTTONS
+        ========================= */
+
+        .form-actions {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+
+            gap: 9px;
+
+            margin-top: 26px;
+            padding-top: 21px;
+
+            border-top:
+                1px solid var(--border);
+        }
+
+        .button {
+            min-height: 44px;
+
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 7px;
+
+            padding: 10px 15px;
+
+            border-radius: 11px;
+
+            font-size: 13px;
+            font-weight: 800;
+
+            transition:
+                transform 0.18s ease,
+                background 0.18s ease,
+                box-shadow 0.18s ease;
+        }
+
+        .button:hover {
+            transform: translateY(-1px);
+        }
+
+        .button-dark {
+            border: none;
+
+            background: var(--dark);
+            color: #ffffff;
+
+            box-shadow:
+                0 6px 16px
+                rgba(17, 24, 39, 0.13);
+
+            cursor: pointer;
+        }
+
+        .button-dark:hover {
+            background: var(--dark-2);
+        }
+
+        .button-light {
+            background: #ffffff;
+            color: var(--dark);
+
+            border:
+                1px solid var(--border);
+        }
+
+        .button-light:hover {
+            background: #f8fafc;
+        }
+
+        /* =========================
+           SIDE PANEL
+        ========================= */
+
+        .side-panel {
+            position: sticky;
+            top: 92px;
+        }
+
+        .why-card,
+        .steps-card {
+            background: var(--surface);
+
+            border:
+                1px solid var(--border);
+
+            border-radius: var(--radius);
+
+            padding: 21px;
+
+            box-shadow: var(--shadow-sm);
+
+            margin-bottom: 15px;
+        }
+
+        .side-heading {
+            display: flex;
+            align-items: center;
+
+            gap: 10px;
+
+            margin-bottom: 16px;
+        }
+
+        .side-icon {
+            width: 40px;
+            height: 40px;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 12px;
+
+            background: #f3f4f6;
+
+            font-size: 18px;
+        }
+
+        .side-heading h2 {
+            margin: 0;
+
+            font-size: 16px;
+        }
+
+        .benefit {
+            display: flex;
+
+            gap: 10px;
+
+            padding: 11px 0;
+
+            border-bottom:
+                1px solid #f0f2f5;
+        }
+
+        .benefit:first-child {
+            padding-top: 0;
+        }
+
+        .benefit:last-child {
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .benefit-check {
+            width: 23px;
+            height: 23px;
+
+            flex-shrink: 0;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 7px;
+
+            background: var(--green-bg);
+            color: var(--green-text);
+
+            font-size: 11px;
+            font-weight: 900;
+        }
+
+        .benefit-content strong {
+            display: block;
+
+            margin-bottom: 2px;
+
+            font-size: 12px;
+        }
+
+        .benefit-content span {
+            color: var(--muted);
+
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .steps-card {
+            background: var(--dark);
+            color: #ffffff;
+
+            border-color: var(--dark);
+        }
+
+        .steps-card .side-heading {
+            margin-bottom: 15px;
+        }
+
+        .steps-card .side-icon {
+            background: #1f2937;
+        }
+
+        .step {
+            display: flex;
+
+            gap: 10px;
+
+            padding: 10px 0;
+
+            border-bottom:
+                1px solid rgba(255,255,255,0.09);
+        }
+
+        .step:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .step:first-of-type {
+            padding-top: 0;
+        }
+
+        .step-number {
+            width: 23px;
+            height: 23px;
+
+            flex-shrink: 0;
+
+            display: grid;
+            place-items: center;
+
+            border-radius: 7px;
+
+            background: #ffffff;
+            color: var(--dark);
+
+            font-size: 10px;
+            font-weight: 900;
+        }
+
+        .step-text strong {
+            display: block;
+
+            margin-bottom: 2px;
+
+            font-size: 12px;
+        }
+
+        .step-text span {
+            color: #9ca3af;
+
+            font-size: 10px;
+        }
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 950px) {
+
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .side-panel {
+                position: static;
+            }
+        }
+
+        @media (max-width: 700px) {
+
+            .nav-inner {
+                min-height: 62px;
+
+                padding: 0 14px;
+            }
+
+            .brand {
+                font-size: 15px;
+            }
+
+            .brand-mark {
+                width: 34px;
+                height: 34px;
+
+                border-radius: 10px;
+            }
+
+            .container {
+                padding: 23px 14px 55px;
+            }
+
+            .page-header h1 {
+                font-size: 27px;
+            }
+
+            .form-card {
+                padding: 18px;
+
+                border-radius: 16px;
+            }
+
+            .two-columns,
+            .branding-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-direction: column-reverse;
+            }
+
+            .form-actions .button {
+                width: 100%;
+            }
+
+            .why-card,
+            .steps-card {
+                border-radius: 16px;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="container">
+    <!-- =========================
+         NAVBAR
+    ========================== -->
 
-    <h1>Create Your Store</h1>
+    <nav class="navbar">
 
-    <p>Enter your business information below.</p>
+        <div class="nav-inner">
 
-    <form method="POST" enctype="multipart/form-data">
+            <a
+                href="/"
+                class="brand"
+            >
 
-        {% csrf_token %}
+                <span class="brand-mark">
+                    🛍️
+                </span>
 
-        {{ form.as_p }}
+                <span>
+                    WhatsApp Store Builder
+                </span>
 
-        <button type="submit">
-            Create Store
-        </button>
+            </a>
 
-    </form>
 
-</div>
+            <a
+                href="/logout/"
+                class="nav-link"
+            >
+                Logout
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <main class="container">
+
+
+        <!-- =========================
+             PAGE HEADER
+        ========================== -->
+
+        <section class="page-header">
+
+            <span class="eyebrow">
+                Get Started
+            </span>
+
+            <h1>
+                Create Your Store
+            </h1>
+
+            <p>
+                Set up your online storefront, connect your WhatsApp number
+                and start showcasing products to customers.
+            </p>
+
+        </section>
+
+
+        <div class="layout">
+
+
+            <!-- =========================
+                 FORM
+            ========================== -->
+
+            <section class="form-card">
+
+                <form
+                    method="post"
+                    enctype="multipart/form-data"
+                >
+
+                    {% csrf_token %}
+
+
+                    <!-- STORE INFORMATION -->
+
+                    <div class="section">
+
+                        <div class="section-heading">
+
+                            <h2>
+                                Store Information
+                            </h2>
+
+                            <p>
+                                Start with the basic information customers will see.
+                            </p>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="{{ form.name.id_for_label }}">
+
+                                Store Name
+                                <span class="required">*</span>
+
+                            </label>
+
+                            {{ form.name }}
+
+                            {% if form.name.errors %}
+                                {{ form.name.errors }}
+                            {% endif %}
+
+                            <div class="help-text">
+                                Use the name customers already know your business by.
+                            </div>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="{{ form.slug.id_for_label }}">
+
+                                Store URL
+                                <span class="required">*</span>
+
+                            </label>
+
+                            {{ form.slug }}
+
+                            {% if form.slug.errors %}
+                                {{ form.slug.errors }}
+                            {% endif %}
+
+                            <div class="help-text">
+                                Example:
+                                <strong>drip-with-thrift</strong>.
+                                This becomes part of your public store link.
+                            </div>
+
+                        </div>
+
+
+                        <div class="field">
+
+                            <label for="{{ form.description.id_for_label }}">
+
+                                Store Description
+
+                            </label>
+
+                            {{ form.description }}
+
+                            {% if form.description.errors %}
+                                {{ form.description.errors }}
+                            {% endif %}
+
+                            <div class="help-text">
+                                Briefly explain what your store sells and what customers can expect.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- CUSTOMER CONTACT -->
+
+                    <div class="section">
+
+                        <div class="section-heading">
+
+                            <h2>
+                                Customer Contact
+                            </h2>
+
+                            <p>
+                                Orders from your store will be sent to this WhatsApp number.
+                            </p>
+
+                        </div>
+
+
+                        <div class="two-columns">
+
+
+                            <div class="field">
+
+                                <label for="{{ form.whatsapp_number.id_for_label }}">
+
+                                    WhatsApp Number
+                                    <span class="required">*</span>
+
+                                </label>
+
+                                {{ form.whatsapp_number }}
+
+                                {% if form.whatsapp_number.errors %}
+                                    {{ form.whatsapp_number.errors }}
+                                {% endif %}
+
+                                <div class="help-text">
+                                    Use the WhatsApp number where you want to receive customer orders.
+                                </div>
+
+                            </div>
+
+
+                            <div class="field">
+
+                                <label for="{{ form.location.id_for_label }}">
+
+                                    Location
+
+                                </label>
+
+                                {{ form.location }}
+
+                                {% if form.location.errors %}
+                                    {{ form.location.errors }}
+                                {% endif %}
+
+                                <div class="help-text">
+                                    Example: Kampala, Uganda.
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- BRANDING -->
+
+                    <div class="section">
+
+                        <div class="section-heading">
+
+                            <h2>
+                                Store Branding
+                            </h2>
+
+                            <p>
+                                Add your logo and cover image to make the storefront recognizable.
+                            </p>
+
+                        </div>
+
+
+                        <div class="branding-grid">
+
+
+                            <!-- LOGO -->
+
+                            <div class="upload-card">
+
+                                <div class="upload-icon">
+                                    🏪
+                                </div>
+
+                                <div class="upload-title">
+                                    Store Logo
+                                </div>
+
+                                <div class="upload-description">
+                                    A square image works best for your store logo.
+                                </div>
+
+
+                                <div class="field">
+
+                                    <label for="{{ form.logo.id_for_label }}">
+
+                                        Upload Logo
+
+                                    </label>
+
+                                    {{ form.logo }}
+
+                                    {% if form.logo.errors %}
+                                        {{ form.logo.errors }}
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- COVER -->
+
+                            <div class="upload-card">
+
+                                <div class="upload-icon">
+                                    🖼️
+                                </div>
+
+                                <div class="upload-title">
+                                    Cover Image
+                                </div>
+
+                                <div class="upload-description">
+                                    Use a wide image for the top of your storefront.
+                                </div>
+
+
+                                <div class="field">
+
+                                    <label for="{{ form.cover_image.id_for_label }}">
+
+                                        Upload Cover
+
+                                    </label>
+
+                                    {{ form.cover_image }}
+
+                                    {% if form.cover_image.errors %}
+                                        {{ form.cover_image.errors }}
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- ACTIONS -->
+
+                    <div class="form-actions">
+
+                        <a
+                            href="/"
+                            class="button button-light"
+                        >
+                            Cancel
+                        </a>
+
+
+                        <button
+                            type="submit"
+                            class="button button-dark"
+                        >
+                            🚀 Create My Store
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+
+            <!-- =========================
+                 SIDE PANEL
+            ========================== -->
+
+            <aside class="side-panel">
+
+
+                <!-- BENEFITS -->
+
+                <div class="why-card">
+
+                    <div class="side-heading">
+
+                        <div class="side-icon">
+                            ✨
+                        </div>
+
+                        <h2>
+                            Your Store Includes
+                        </h2>
+
+                    </div>
+
+
+                    <div class="benefit">
+
+                        <div class="benefit-check">
+                            ✓
+                        </div>
+
+                        <div class="benefit-content">
+
+                            <strong>
+                                Public storefront
+                            </strong>
+
+                            <span>
+                                Customers get a dedicated link to browse your products.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="benefit">
+
+                        <div class="benefit-check">
+                            ✓
+                        </div>
+
+                        <div class="benefit-content">
+
+                            <strong>
+                                WhatsApp ordering
+                            </strong>
+
+                            <span>
+                                Customer orders can be sent directly to your WhatsApp.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="benefit">
+
+                        <div class="benefit-check">
+                            ✓
+                        </div>
+
+                        <div class="benefit-content">
+
+                            <strong>
+                                Product management
+                            </strong>
+
+                            <span>
+                                Add products, prices, images, stock and categories.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="benefit">
+
+                        <div class="benefit-check">
+                            ✓
+                        </div>
+
+                        <div class="benefit-content">
+
+                            <strong>
+                                Order management
+                            </strong>
+
+                            <span>
+                                Track customer orders and update their status.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- HOW IT WORKS -->
+
+                <div class="steps-card">
+
+                    <div class="side-heading">
+
+                        <div class="side-icon">
+                            🚀
+                        </div>
+
+                        <h2>
+                            What Happens Next
+                        </h2>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <div class="step-number">
+                            1
+                        </div>
+
+                        <div class="step-text">
+
+                            <strong>
+                                Create your store
+                            </strong>
+
+                            <span>
+                                Add your business details.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <div class="step-number">
+                            2
+                        </div>
+
+                        <div class="step-text">
+
+                            <strong>
+                                Add products
+                            </strong>
+
+                            <span>
+                                Upload what you sell.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <div class="step-number">
+                            3
+                        </div>
+
+                        <div class="step-text">
+
+                            <strong>
+                                Share your link
+                            </strong>
+
+                            <span>
+                                Send your store to customers.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="step">
+
+                        <div class="step-number">
+                            4
+                        </div>
+
+                        <div class="step-text">
+
+                            <strong>
+                                Receive orders
+                            </strong>
+
+                            <span>
+                                Customers order through WhatsApp.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+            </aside>
+
+        </div>
+
+    </main>
 
 </body>
 </html>
-
