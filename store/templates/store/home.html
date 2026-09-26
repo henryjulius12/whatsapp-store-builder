@@ -1,734 +1,882 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-    <title>Dashboard - WhatsApp Store Builder</title>
+    <title>Dashboard | WhatsApp Store Builder</title>
 
     <style>
-
         * {
             box-sizing: border-box;
         }
 
         body {
-            font-family: Arial, sans-serif;
             margin: 0;
-            background: #f5f5f5;
-            color: #222;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
         }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* =========================
+           NAVBAR
+        ========================= */
 
         .navbar {
-            background: white;
-            padding: 18px 30px;
+            background: #111827;
+            color: white;
+            padding: 14px 20px;
+        }
+
+        .nav-inner {
+            max-width: 1200px;
+            margin: auto;
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-            border-bottom: 1px solid #ddd;
+            gap: 15px;
         }
 
-        .logo {
-            font-size: 22px;
-            font-weight: bold;
+        .brand {
+            color: white;
+            font-size: 19px;
+            font-weight: 800;
         }
 
-        .nav-links {
+        .nav-right {
             display: flex;
             align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
+            gap: 12px;
         }
 
-        .nav-button {
-            display: inline-block;
-            text-decoration: none;
-            color: white;
-            background: #333;
-            padding: 10px 14px;
-            border-radius: 6px;
+        .username {
             font-size: 14px;
+            color: #d1d5db;
         }
 
-        .green {
-            background: #25D366;
-        }
-
-        .purple {
-            background: #5b5bd6;
-        }
-
-        .orange {
-            background: #e67e22;
-        }
-
-        .logout-button {
-            background: #e74c3c;
+        .logout {
             color: white;
-            border: none;
-            padding: 10px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
+            border: 1px solid #4b5563;
+            padding: 8px 12px;
+            border-radius: 9px;
+            font-size: 13px;
         }
+
+        /* =========================
+           MAIN
+        ========================= */
 
         .container {
-            max-width: 1150px;
-            margin: 35px auto;
-            padding: 0 20px;
+            max-width: 1200px;
+            margin: auto;
+            padding: 30px 18px 60px;
         }
 
         .welcome {
-            margin-bottom: 30px;
+            margin-bottom: 25px;
         }
 
         .welcome h1 {
-            margin-bottom: 8px;
+            margin: 0 0 6px;
+            font-size: 30px;
         }
 
         .welcome p {
-            color: #666;
+            margin: 0;
+            color: #6b7280;
         }
 
-        .store-link {
+        /* =========================
+           STORE STATUS
+        ========================= */
+
+        .store-card {
             background: white;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-            word-break: break-all;
+            border-radius: 18px;
+            border: 1px solid #e5e7eb;
+            padding: 22px;
+            margin-bottom: 25px;
         }
 
-        .store-link strong {
+        .store-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .store-info h2 {
+            margin: 0 0 7px;
+            font-size: 23px;
+        }
+
+        .store-info p {
+            margin: 0;
+            color: #6b7280;
+            line-height: 1.5;
+        }
+
+        .store-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .button-dark {
+            background: #111827;
+            color: white;
+        }
+
+        .button-light {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        .store-url {
+            margin-top: 16px;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            overflow-wrap: anywhere;
+        }
+
+        .store-url strong {
             display: block;
+            font-size: 12px;
+            color: #6b7280;
             margin-bottom: 5px;
         }
 
+        .store-url a {
+            color: #2563eb;
+            font-size: 14px;
+        }
+
+        /* =========================
+           SETUP CARD
+        ========================= */
+
+        .setup-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .setup-card h2 {
+            margin: 0 0 6px;
+            font-size: 22px;
+        }
+
+        .setup-card > p {
+            margin: 0 0 18px;
+            color: #6b7280;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .step {
+            padding: 17px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+        }
+
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #111827;
+            color: white;
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .step h3 {
+            margin: 0 0 5px;
+            font-size: 15px;
+        }
+
+        .step p {
+            margin: 0;
+            color: #6b7280;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        /* =========================
+           STATS
+        ========================= */
+
         .stats {
             display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(3, 1fr);
             gap: 15px;
-            margin-bottom: 30px;
+            margin-bottom: 25px;
         }
 
-        .stat-card {
+        .stat {
             background: white;
-            padding: 22px;
-            border-radius: 10px;
-            box-shadow:
-                0 2px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 20px;
         }
 
-        .stat-title {
-            color: #666;
-            font-size: 14px;
+        .stat-label {
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 7px;
         }
 
         .stat-number {
             font-size: 28px;
-            font-weight: bold;
-            margin-top: 8px;
+            font-weight: 800;
         }
 
-        .quick-actions {
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-            margin-bottom: 30px;
+        /* =========================
+           QUICK ACTIONS
+        ========================= */
+
+        .section-title {
+            margin-bottom: 14px;
         }
 
-        .quick-actions h2 {
-            margin-top: 0;
+        .section-title h2 {
+            margin: 0;
+            font-size: 22px;
         }
 
         .actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 13px;
+            margin-bottom: 30px;
         }
 
         .action {
-            text-decoration: none;
-            color: white;
-            padding: 12px 17px;
-            border-radius: 6px;
-        }
-
-        .action-green {
-            background: #25D366;
-        }
-
-        .action-dark {
-            background: #333;
-        }
-
-        .action-purple {
-            background: #5b5bd6;
-        }
-
-        .action-orange {
-            background: #e67e22;
-        }
-
-        .recent {
             background: white;
-            padding: 25px;
-            border-radius: 10px;
+            border: 1px solid #e5e7eb;
+            border-radius: 15px;
+            padding: 18px;
+            color: #111827;
+            transition: transform 0.15s ease;
         }
 
-        .recent h2 {
-            margin-top: 0;
+        .action:hover {
+            transform: translateY(-2px);
         }
 
-        .order {
-            padding: 18px 0;
-            border-bottom: 1px solid #eee;
+        .action-icon {
+            font-size: 24px;
+            margin-bottom: 9px;
         }
 
-        .order:last-child {
+        .action-title {
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .action-text {
+            font-size: 13px;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+
+        /* =========================
+           RECENT ORDERS
+        ========================= */
+
+        .orders-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .orders-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .orders-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .orders-link {
+            color: #2563eb;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .order-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 17px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .order-row:last-child {
             border-bottom: none;
         }
 
-        .order-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
+        .order-main strong {
+            display: block;
+            margin-bottom: 4px;
         }
 
-        .order-id {
-            font-weight: bold;
-            font-size: 18px;
+        .order-main span {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .order-side {
+            text-align: right;
+        }
+
+        .order-total {
+            font-weight: 800;
+            margin-bottom: 5px;
         }
 
         .status {
             display: inline-block;
-            padding: 6px 10px;
-            border-radius: 15px;
-            background: #eee;
-            font-size: 13px;
-        }
-
-        .order-details {
-            color: #666;
-            margin-top: 8px;
-            line-height: 1.6;
-        }
-
-        .view-orders {
-            display: inline-block;
-            margin-top: 20px;
-            text-decoration: none;
-            color: white;
-            background: #5b5bd6;
-            padding: 12px 18px;
-            border-radius: 6px;
-        }
-
-        .empty {
-            color: #777;
-            padding: 15px 0;
-        }
-
-        .visitor {
-            max-width: 800px;
-            margin: 80px auto;
-            text-align: center;
-            padding: 30px;
-        }
-
-        .visitor h1 {
-            font-size: 42px;
-        }
-
-        .visitor p {
-            color: #666;
-            font-size: 19px;
-            line-height: 1.6;
-        }
-
-        .main-button {
-            display: inline-block;
-            margin-top: 20px;
-            padding: 14px 24px;
-            color: white;
-            background: #25D366;
-            text-decoration: none;
+            padding: 5px 8px;
+            background: #f3f4f6;
             border-radius: 7px;
+            font-size: 12px;
+            font-weight: 700;
         }
 
-        @media (max-width: 600px) {
+        .empty-orders {
+            padding: 30px 20px;
+            text-align: center;
+            color: #6b7280;
+        }
 
-            .navbar {
-                justify-content: center;
-                padding: 15px;
+        /* =========================
+           NO STORE
+        ========================= */
+
+        .no-store {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            padding: 35px 22px;
+            text-align: center;
+        }
+
+        .no-store h2 {
+            margin: 0 0 8px;
+        }
+
+        .no-store p {
+            color: #6b7280;
+            margin-bottom: 20px;
+        }
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 900px) {
+            .steps {
+                grid-template-columns: repeat(2, 1fr);
             }
 
-            .logo {
+            .actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 650px) {
+            .navbar {
+                padding: 12px 14px;
+            }
+
+            .username {
+                display: none;
+            }
+
+            .container {
+                padding: 22px 14px 50px;
+            }
+
+            .welcome h1 {
+                font-size: 26px;
+            }
+
+            .store-top {
+                flex-direction: column;
+            }
+
+            .store-actions {
                 width: 100%;
+            }
+
+            .store-actions .button {
+                flex: 1;
                 text-align: center;
             }
 
-            .nav-links {
-                justify-content: center;
+            .stats {
+                grid-template-columns: 1fr;
             }
 
-            .visitor h1 {
-                font-size: 32px;
+            .steps {
+                grid-template-columns: 1fr;
             }
 
+            .actions {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .action {
+                padding: 15px;
+            }
+
+            .order-row {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .order-side {
+                text-align: left;
+            }
         }
 
+        @media (max-width: 390px) {
+            .actions {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
-
 </head>
-
 
 <body>
 
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-inner">
 
-<div class="navbar">
+            <a href="/" class="brand">
+                WhatsApp Store Builder
+            </a>
 
-    <div class="logo">
-        WhatsApp Store Builder
-    </div>
+            <div class="nav-right">
 
+                <span class="username">
+                    {{ request.user.username }}
+                </span>
 
-    <div class="nav-links">
-
-        {% if user.is_authenticated %}
-
-            {% if store %}
-
-                <a
-                    href="{% url 'public_store' store.slug %}"
-                    class="nav-button green"
-                >
-                    My Store
-                </a>
-
-                <a
-                    href="{% url 'products' %}"
-                    class="nav-button"
-                >
-                    Products
-                </a>
-
-                <a
-                    href="{% url 'categories' %}"
-                    class="nav-button"
-                >
-                    Categories
-                </a>
-
-                <a
-                    href="{% url 'orders' %}"
-                    class="nav-button purple"
-                >
-                    Orders
-                </a>
-
-                <a
-                    href="{% url 'edit_store' %}"
-                    class="nav-button orange"
-                >
-                    Store Settings
-                </a>
-
-            {% else %}
-
-                <a
-                    href="{% url 'create_store' %}"
-                    class="nav-button green"
-                >
-                    Create Store
-                </a>
-
-            {% endif %}
-
-
-            <form
-                method="POST"
-                action="{% url 'logout' %}"
-                style="display: inline;"
-            >
-
-                {% csrf_token %}
-
-                <button
-                    type="submit"
-                    class="logout-button"
-                >
+                <a href="/logout/" class="logout">
                     Logout
-                </button>
+                </a>
 
-            </form>
-
-        {% else %}
-
-            <a
-                href="{% url 'login' %}"
-                class="nav-button green"
-            >
-                Login
-            </a>
-
-            <a
-                href="{% url 'register' %}"
-                class="nav-button"
-            >
-                Register
-            </a>
-
-        {% endif %}
-
-    </div>
-
-</div>
-
-
-{% if user.is_authenticated and store %}
-
-
-<div class="container">
-
-
-    <div class="welcome">
-
-        <h1>
-            Welcome back, {{ user.username }} 👋
-        </h1>
-
-        <p>
-            Manage your
-            <strong>{{ store.name }}</strong>
-            store from here.
-        </p>
-
-
-        <div class="store-link">
-
-            <strong>
-                Your Store Link
-            </strong>
-
-            {{ dashboard.store_url }}
+            </div>
 
         </div>
-
-    </div>
-
-
-    <!-- Statistics -->
-
-    <div class="stats">
+    </nav>
 
 
-        <div class="stat-card">
+    <main class="container">
 
-            <div class="stat-title">
-                Total Orders
-            </div>
+        <!-- WELCOME -->
+        <div class="welcome">
 
-            <div class="stat-number">
-                {{ dashboard.total_orders }}
-            </div>
+            <h1>Welcome, {{ request.user.username }} 👋</h1>
+
+            <p>
+                Manage your store, products and WhatsApp orders from one place.
+            </p>
 
         </div>
 
 
-        <div class="stat-card">
+        {% if store %}
 
-            <div class="stat-title">
-                New Orders
-            </div>
+            <!-- STORE CARD -->
+            <section class="store-card">
 
-            <div class="stat-number">
-                {{ dashboard.new_orders }}
-            </div>
+                <div class="store-top">
 
-        </div>
+                    <div class="store-info">
 
+                        <h2>{{ store.name }}</h2>
 
-        <div class="stat-card">
-
-            <div class="stat-title">
-                Pending Orders
-            </div>
-
-            <div class="stat-number">
-                {{ dashboard.pending_orders }}
-            </div>
-
-        </div>
-
-
-        <div class="stat-card">
-
-            <div class="stat-title">
-                Products
-            </div>
-
-            <div class="stat-number">
-                {{ dashboard.products_count }}
-            </div>
-
-        </div>
-
-
-        <div class="stat-card">
-
-            <div class="stat-title">
-                Completed Orders
-            </div>
-
-            <div class="stat-number">
-                {{ dashboard.completed_orders }}
-            </div>
-
-        </div>
-
-
-        <div class="stat-card">
-
-            <div class="stat-title">
-                Completed Sales
-            </div>
-
-            <div class="stat-number">
-                UGX {{ dashboard.total_sales }}
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- Quick actions -->
-
-    <div class="quick-actions">
-
-        <h2>
-            Quick Actions
-        </h2>
-
-
-        <div class="actions">
-
-            <a
-                href="{% url 'public_store' store.slug %}"
-                class="action action-green"
-            >
-                View Store
-            </a>
-
-
-            <a
-                href="{% url 'add_product' %}"
-                class="action action-dark"
-            >
-                Add Product
-            </a>
-
-
-            <a
-                href="{% url 'products' %}"
-                class="action action-dark"
-            >
-                Manage Products
-            </a>
-
-
-            <a
-                href="{% url 'categories' %}"
-                class="action action-dark"
-            >
-                Categories
-            </a>
-
-
-            <a
-                href="{% url 'orders' %}"
-                class="action action-purple"
-            >
-                Manage Orders
-            </a>
-
-
-            <a
-                href="{% url 'edit_store' %}"
-                class="action action-orange"
-            >
-                Store Settings
-            </a>
-
-        </div>
-
-    </div>
-
-
-    <!-- Recent orders -->
-
-    <div class="recent">
-
-        <h2>
-            Recent Orders
-        </h2>
-
-
-        {% if dashboard.recent_orders %}
-
-
-            {% for order in dashboard.recent_orders %}
-
-                <div class="order">
-
-                    <div class="order-top">
-
-                        <div class="order-id">
-
-                            Order #{{ order.id }}
-
-                        </div>
-
-
-                        <div class="status">
-
-                            {{ order.get_status_display }}
-
-                        </div>
+                        {% if store.description %}
+                            <p>{{ store.description }}</p>
+                        {% else %}
+                            <p>Your online store is ready.</p>
+                        {% endif %}
 
                     </div>
 
 
-                    <div class="order-details">
+                    <div class="store-actions">
 
-                        <strong>
-                            {{ order.customer_name }}
-                        </strong>
+                        <a
+                            href="/store/{{ store.slug }}/"
+                            target="_blank"
+                            class="button button-dark"
+                        >
+                            View My Store
+                        </a>
 
-                        <br>
-
-                        Phone:
-                        {{ order.customer_phone }}
-
-                        <br>
-
-                        Location:
-                        {{ order.delivery_location }}
-
-                        <br>
-
-                        Total:
-                        <strong>
-                            UGX {{ order.total }}
-                        </strong>
-
-                        <br>
-
-                        Date:
-                        {{ order.created_at }}
+                        <a
+                            href="/store-settings/"
+                            class="button button-light"
+                        >
+                            Store Settings
+                        </a>
 
                     </div>
 
                 </div>
 
-            {% endfor %}
+
+                <div class="store-url">
+
+                    <strong>YOUR STORE LINK</strong>
+
+                    <a
+                        href="/store/{{ store.slug }}/"
+                        target="_blank"
+                    >
+                        {{ request.scheme }}://{{ request.get_host }}/store/{{ store.slug }}/
+                    </a>
+
+                </div>
+
+            </section>
 
 
-            <a
-                href="{% url 'orders' %}"
-                class="view-orders"
-            >
-                View All Orders
-            </a>
+            <!-- SETUP GUIDE -->
+            <section class="setup-card">
+
+                <h2>Get Your Store Ready</h2>
+
+                <p>
+                    Follow these four steps to get your store ready for customers.
+                </p>
 
 
-        {% else %}
+                <div class="steps">
+
+                    <a href="/store-settings/" class="step">
+
+                        <div class="step-number">
+                            1
+                        </div>
+
+                        <h3>Create Your Store</h3>
+
+                        <p>
+                            Add your store name, WhatsApp number, location,
+                            logo and cover image.
+                        </p>
+
+                    </a>
 
 
-            <div class="empty">
+                    <a href="/add-product/" class="step">
 
-                No orders yet.
+                        <div class="step-number">
+                            2
+                        </div>
 
-                <br>
+                        <h3>Add Products</h3>
 
-                Customer orders will appear here.
+                        <p>
+                            Upload your products, prices, images and stock.
+                        </p>
+
+                    </a>
+
+
+                    <a href="/categories/" class="step">
+
+                        <div class="step-number">
+                            3
+                        </div>
+
+                        <h3>Add Categories</h3>
+
+                        <p>
+                            Organize your products into categories customers
+                            can easily browse.
+                        </p>
+
+                    </a>
+
+
+                    <a
+                        href="/store/{{ store.slug }}/"
+                        target="_blank"
+                        class="step"
+                    >
+
+                        <div class="step-number">
+                            4
+                        </div>
+
+                        <h3>Share Your Store</h3>
+
+                        <p>
+                            Share your store link with customers through
+                            WhatsApp and social media.
+                        </p>
+
+                    </a>
+
+                </div>
+
+            </section>
+
+
+            <!-- STATS -->
+            <section class="stats">
+
+                <div class="stat">
+
+                    <div class="stat-label">
+                        Products
+                    </div>
+
+                    <div class="stat-number">
+                        {{ product_count|default:"0" }}
+                    </div>
+
+                </div>
+
+
+                <div class="stat">
+
+                    <div class="stat-label">
+                        Categories
+                    </div>
+
+                    <div class="stat-number">
+                        {{ category_count|default:"0" }}
+                    </div>
+
+                </div>
+
+
+                <div class="stat">
+
+                    <div class="stat-label">
+                        Orders
+                    </div>
+
+                    <div class="stat-number">
+                        {{ order_count|default:"0" }}
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- QUICK ACTIONS -->
+            <div class="section-title">
+
+                <h2>Quick Actions</h2>
 
             </div>
 
 
+            <section class="actions">
+
+                <a href="/add-product/" class="action">
+
+                    <div class="action-icon">
+                        ➕
+                    </div>
+
+                    <div class="action-title">
+                        Add Product
+                    </div>
+
+                    <div class="action-text">
+                        Add a new item to your store.
+                    </div>
+
+                </a>
+
+
+                <a href="/products/" class="action">
+
+                    <div class="action-icon">
+                        📦
+                    </div>
+
+                    <div class="action-title">
+                        Products
+                    </div>
+
+                    <div class="action-text">
+                        View and manage your products.
+                    </div>
+
+                </a>
+
+
+                <a href="/categories/" class="action">
+
+                    <div class="action-icon">
+                        🏷️
+                    </div>
+
+                    <div class="action-title">
+                        Categories
+                    </div>
+
+                    <div class="action-text">
+                        Organize your products.
+                    </div>
+
+                </a>
+
+
+                <a href="/orders/" class="action">
+
+                    <div class="action-icon">
+                        🛍️
+                    </div>
+
+                    <div class="action-title">
+                        Orders
+                    </div>
+
+                    <div class="action-text">
+                        Manage customer orders.
+                    </div>
+
+                </a>
+
+            </section>
+
+
+            <!-- RECENT ORDERS -->
+            <section class="orders-card">
+
+                <div class="orders-header">
+
+                    <h2>Recent Orders</h2>
+
+                    <a
+                        href="/orders/"
+                        class="orders-link"
+                    >
+                        View All
+                    </a>
+
+                </div>
+
+
+                {% if recent_orders %}
+
+                    {% for order in recent_orders %}
+
+                        <div class="order-row">
+
+                            <div class="order-main">
+
+                                <strong>
+                                    Order #{{ order.id }}
+                                </strong>
+
+                                <span>
+                                    {{ order.customer_name }}
+                                    ·
+                                    {{ order.created_at|date:"d M Y, H:i" }}
+                                </span>
+
+                            </div>
+
+
+                            <div class="order-side">
+
+                                <div class="order-total">
+                                    UGX {{ order.total|floatformat:0 }}
+                                </div>
+
+                                <span class="status">
+                                    {{ order.get_status_display }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty-orders">
+
+                        No orders yet.
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+
+        {% else %}
+
+            <!-- NO STORE -->
+            <section class="no-store">
+
+                <h2>Your store is not set up yet</h2>
+
+                <p>
+                    Create your store first, then you can add products
+                    and start receiving WhatsApp orders.
+                </p>
+
+                <a
+                    href="/create-store/"
+                    class="button button-dark"
+                >
+                    Create My Store
+                </a>
+
+            </section>
+
         {% endif %}
 
-    </div>
-
-
-</div>
-
-
-{% elif user.is_authenticated %}
-
-
-<div class="visitor">
-
-    <h1>
-        Create Your Store
-    </h1>
-
-    <p>
-        Your account is ready.
-        Create your store to start selling
-        through WhatsApp.
-    </p>
-
-
-    <a
-        href="{% url 'create_store' %}"
-        class="main-button"
-    >
-        Create Your Store
-    </a>
-
-</div>
-
-
-{% else %}
-
-
-<div class="visitor">
-
-    <h1>
-        Create Your Online Store
-    </h1>
-
-    <p>
-        Create a simple online store and receive
-        customer orders directly through WhatsApp.
-    </p>
-
-
-    <a
-        href="{% url 'register' %}"
-        class="main-button"
-    >
-        Create Your Store
-    </a>
-
-</div>
-
-
-{% endif %}
-
+    </main>
 
 </body>
-
 </html>
