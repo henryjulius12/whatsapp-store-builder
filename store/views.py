@@ -1,51 +1,79 @@
+from decimal import Decimal
 from urllib.parse import urlencode
 
-from django.contrib.auth import login, logout
+from django.contrib import messages
+from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm
-from django.db.models import Sum
+from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import (
+    CategoryForm,
+    CheckoutForm,
+    ProductForm,
     SellerRegistrationForm,
     StoreForm,
-    ProductForm,
-    CheckoutForm,
-    CategoryForm,
 )
-from .models import Store, Product, Order, Category
+from .models import Category, Order, OrderItem, Product, Store
 
 
-# ==================================================
+# =========================================================
 # CART HELPERS
-# ==================================================
+# =========================================================
 
 def get_cart_data(request):
     return request.session.get("cart", {})
 
 
+def save_cart(request, cart):
+    request.session["cart"] = cart
+    request.session.modified = True
+
+
 def get_cart_items(request):
-    cart_data = get_cart_data(request)
+    cart = get_cart_data(request)
 
-    if not cart_data:
-        return [], 0
+    if not cart:
+        return [], Decimal("0.00")
 
-    products = Product.objects.filter(
-        id__in=cart_data.keys(),
-        is_available=True,
-    ).select_related(
-        "store",
-        "category",
+    product_ids = []
+
+    for product_id in cart.keys():
+        try:
+            product_ids.append(int(product_id))
+        except (TypeError, ValueError):
+            continue
+
+    products = (
+        Product.objects
+        .filter(
+            id__in=product_ids,
+            is_available=True,
+        )
+        .select_related("store", "category")
     )
 
-    cart_items = []
-    total = 0
+    product_map = {
+        str(product.id): product
+        for product in products
+    }
 
-    for product in products:
-        quantity = cart_data.get(
-            str(product.id),
-            0,
-        )
+    items = []
+    total = Decimal("0.00")
+    cleaned_cart = {}
+
+    for product_id, quantity in cart.items():
+
+        product = product_map.get(str(product_id))
+
+        if not product:
+            continue
+
+        try:
+            quantity = int(quantity)
+        except (TypeError, ValueError):
+            continue
 
         if quantity < 1:
             continue
@@ -53,14 +81,15 @@ def get_cart_items(request):
         if product.stock <= 0:
             continue
 
-        quantity = min(
-            quantity,
-            product.stock,
-        )
+        if quantity > product.stock:
+            quantity = product.stock
+
+        cleaned_cart[str(product.id)] = quantity
 
         subtotal = product.price * quantity
+        total += subtotal
 
-        cart_items.append(
+        items.append(
             {
                 "product": product,
                 "quantity": quantity,
@@ -68,85 +97,62 @@ def get_cart_items(request):
             }
         )
 
-        total += subtotal
+    if cleaned_cart != cart:
+        save_cart(request, cleaned_cart)
 
-    return cart_items, total
+    return items, total
 
 
-# ==================================================
-# HOME / SELLER DASHBOARD
-# ==================================================
+# =========================================================
+# SELLER DASHBOARD
+# =========================================================
 
+@login_required
 def home(request):
-    store = getattr(
-        request.user,
-        "store",
-        None,
+
+    store = Store.objects.filter(
+        owner=request.user
+    ).first()
+
+    if not store:
+
+        return render(
+            request,
+            "store/home.html",
+            {
+                "store": None,
+                "cart_count": 0,
+                "product_count": 0,
+                "category_count": 0,
+                "order_count": 0,
+                "recent_orders": [],
+            },
+        )
+
+    product_count = Product.objects.filter(
+        store=store
+    ).count()
+
+    category_count = Category.objects.filter(
+        store=store
+    ).count()
+
+    order_count = Order.objects.filter(
+        store=store
+    ).count()
+
+    recent_orders = (
+        Order.objects
+        .filter(store=store)
+        .order_by("-created_at")[:5]
     )
 
-    cart_data = get_cart_data(request)
+    cart_items, cart_total = get_cart_items(request)
 
     cart_count = sum(
-        cart_data.values()
+        item["quantity"]
+        for item in cart_items
     )
-
-    dashboard = {
-        "total_orders": 0,
-        "new_orders": 0,
-        "pending_orders": 0,
-        "completed_orders": 0,
-        "products_count": 0,
-        "total_sales": 0,
-        "store_url": "",
-        "recent_orders": [],
-    }
-
-    if store:
-        all_orders = store.orders.all()
-
-        dashboard["total_orders"] = all_orders.count()
-
-        dashboard["new_orders"] = all_orders.filter(
-            status="new"
-        ).count()
-
-        dashboard["pending_orders"] = all_orders.filter(
-            status__in=[
-                "new",
-                "confirmed",
-                "processing",
-            ]
-        ).count()
-
-        dashboard["completed_orders"] = all_orders.filter(
-            status="completed"
-        ).count()
-
-        dashboard["products_count"] = (
-            store.products.count()
-        )
-
-        sales = all_orders.filter(
-            status="completed"
-        ).aggregate(
-            total=Sum("total")
-        )["total"]
-
-        dashboard["total_sales"] = sales or 0
-
-        dashboard["recent_orders"] = (
-            all_orders
-            .prefetch_related(
-                "items__product"
-            )
-            .order_by("-created_at")[:5]
-        )
-
-        dashboard["store_url"] = (
-            request.build_absolute_uri(
-                f"/store/{store.slug}/"
-            )
-        )
 
     return render(
         request,
@@ -154,25 +160,32 @@ def home(request):
         {
             "store": store,
             "cart_count": cart_count,
-            "dashboard": dashboard,
+            "cart_total": cart_total,
+            "product_count": product_count,
+            "category_count": category_count,
+            "order_count": order_count,
+            "recent_orders": recent_orders,
         },
     )
 
 
-# ==================================================
-# AUTHENTICATION
-# ==================================================
+# =========================================================
+# REGISTRATION
+# =========================================================
 
 def register(request):
+
     if request.user.is_authenticated:
         return redirect("home")
 
     if request.method == "POST":
+
         form = SellerRegistrationForm(
             request.POST
         )
 
         if form.is_valid():
+
             user = form.save()
 
             login(
@@ -180,11 +193,15 @@ def register(request):
                 user,
             )
 
-            return redirect(
-                "create_store"
+            messages.success(
+                request,
+                "Your seller account has been created successfully.",
             )
 
+            return redirect("create_store")
+
     else:
+
         form = SellerRegistrationForm()
 
     return render(
@@ -196,27 +213,55 @@ def register(request):
     )
 
 
+# =========================================================
+# LOGIN
+# =========================================================
+
 def login_view(request):
+
     if request.user.is_authenticated:
         return redirect("home")
 
     if request.method == "POST":
+
         form = AuthenticationForm(
             request,
             data=request.POST,
         )
 
         if form.is_valid():
-            login(
-                request,
-                form.get_user(),
+
+            username = form.cleaned_data.get(
+                "username"
             )
 
-            return redirect(
-                "home"
+            password = form.cleaned_data.get(
+                "password"
             )
+
+            user = authenticate(
+                username=username,
+                password=password,
+            )
+
+            if user is not None:
+
+                login(
+                    request,
+                    user,
+                )
+
+                next_url = request.GET.get(
+                    "next"
+                )
+
+                if next_url:
+                    return redirect(next_url)
+
+                return redirect("home")
 
     else:
+
         form = AuthenticationForm()
 
     return render(
@@ -228,44 +273,63 @@ def login_view(request):
     )
 
 
+# =========================================================
+# LOGOUT
+# =========================================================
+
+@login_required
 def logout_view(request):
-    if request.method == "POST":
-        logout(request)
 
-    return redirect("home")
+    logout(request)
+
+    messages.success(
+        request,
+        "You have been logged out.",
+    )
+
+    return redirect("login")
 
 
-# ==================================================
-# STORE
-# ==================================================
+# =========================================================
+# CREATE STORE
+# =========================================================
 
 @login_required
 def create_store(request):
-    if hasattr(
-        request.user,
-        "store",
-    ):
+
+    existing_store = Store.objects.filter(
+        owner=request.user
+    ).first()
+
+    if existing_store:
         return redirect("home")
 
     if request.method == "POST":
+
         form = StoreForm(
             request.POST,
             request.FILES,
         )
 
         if form.is_valid():
+
             store = form.save(
                 commit=False
             )
 
             store.owner = request.user
+
             store.save()
 
-            return redirect(
-                "home"
+            messages.success(
+                request,
+                "Your store is ready.",
             )
 
+            return redirect("home")
+
     else:
+
         form = StoreForm()
 
     return render(
@@ -277,14 +341,20 @@ def create_store(request):
     )
 
 
+# =========================================================
+# EDIT STORE
+# =========================================================
+
 @login_required
 def edit_store(request):
+
     store = get_object_or_404(
         Store,
         owner=request.user,
     )
 
     if request.method == "POST":
+
         form = StoreForm(
             request.POST,
             request.FILES,
@@ -292,13 +362,18 @@ def edit_store(request):
         )
 
         if form.is_valid():
+
             form.save()
 
-            return redirect(
-                "home"
+            messages.success(
+                request,
+                "Store settings updated successfully.",
             )
 
+            return redirect("home")
+
     else:
+
         form = StoreForm(
             instance=store
         )
@@ -313,18 +388,20 @@ def edit_store(request):
     )
 
 
-# ==================================================
-# PRODUCTS
-# ==================================================
+# =========================================================
+# ADD PRODUCT
+# =========================================================
 
 @login_required
 def add_product(request):
+
     store = get_object_or_404(
         Store,
         owner=request.user,
     )
 
     if request.method == "POST":
+
         form = ProductForm(
             request.POST,
             request.FILES,
@@ -332,18 +409,24 @@ def add_product(request):
         )
 
         if form.is_valid():
+
             product = form.save(
                 commit=False
             )
 
             product.store = store
+
             product.save()
 
-            return redirect(
-                "products"
+            messages.success(
+                request,
+                f"{product.name} was added successfully.",
             )
 
+            return redirect("products")
+
     else:
+
         form = ProductForm(
             store=store
         )
@@ -358,19 +441,83 @@ def add_product(request):
     )
 
 
+# =========================================================
+# PRODUCTS
+# =========================================================
+
 @login_required
 def products(request):
+
     store = get_object_or_404(
         Store,
         owner=request.user,
     )
 
-    product_list = (
-        store.products
-        .select_related(
-            "category"
-        )
+    # All products are kept separately so summary statistics
+    # are not affected by search/filtering.
+    all_products = (
+        Product.objects
+        .filter(store=store)
+        .select_related("category")
         .order_by("-created_at")
+    )
+
+    products_queryset = all_products
+
+    # Search
+    query = request.GET.get(
+        "q",
+        "",
+    ).strip()
+
+    if query:
+
+        products_queryset = products_queryset.filter(
+            Q(name__icontains=query)
+            | Q(description__icontains=query)
+        )
+
+    # Category filter
+    category_id = request.GET.get(
+        "category",
+        "",
+    ).strip()
+
+    if category_id:
+
+        try:
+
+            products_queryset = products_queryset.filter(
+                category_id=int(category_id)
+            )
+
+        except (TypeError, ValueError):
+
+            category_id = ""
+
+    # Real product statistics
+    total_count = all_products.count()
+
+    available_count = all_products.filter(
+        is_available=True,
+        stock__gt=0,
+    ).count()
+
+    low_stock_count = all_products.filter(
+        stock__gt=0,
+        stock__lte=5,
+    ).count()
+
+    out_of_stock_count = all_products.filter(
+        stock=0,
+    ).count()
+
+    unavailable_count = all_products.filter(
+        is_available=False,
+    ).count()
+
+    categories = store.categories.order_by(
+        "name"
     )
 
     return render(
@@ -378,16 +525,27 @@ def products(request):
         "store/products.html",
         {
             "store": store,
-            "products": product_list,
+            "products": products_queryset,
+            "categories": categories,
+            "total_count": total_count,
+            "available_count": available_count,
+            "low_stock_count": low_stock_count,
+            "out_of_stock_count": out_of_stock_count,
+            "unavailable_count": unavailable_count,
         },
     )
 
+
+# =========================================================
+# EDIT PRODUCT
+# =========================================================
 
 @login_required
 def edit_product(
     request,
     product_id,
 ):
+
     store = get_object_or_404(
         Store,
         owner=request.user,
@@ -400,6 +558,7 @@ def edit_product(
     )
 
     if request.method == "POST":
+
         form = ProductForm(
             request.POST,
             request.FILES,
@@ -408,13 +567,18 @@ def edit_product(
         )
 
         if form.is_valid():
+
             form.save()
 
-            return redirect(
-                "products"
+            messages.success(
+                request,
+                f"{product.name} was updated successfully.",
             )
 
+            return redirect("products")
+
     else:
+
         form = ProductForm(
             instance=product,
             store=store,
@@ -431,11 +595,16 @@ def edit_product(
     )
 
 
+# =========================================================
+# DELETE PRODUCT
+# =========================================================
+
 @login_required
 def delete_product(
     request,
     product_id,
 ):
+
     store = get_object_or_404(
         Store,
         owner=request.user,
@@ -448,27 +617,33 @@ def delete_product(
     )
 
     if request.method == "POST":
+
+        product_name = product.name
+
         product.delete()
 
-    return redirect(
-        "products"
-    )
+        messages.success(
+            request,
+            f"{product_name} was deleted successfully.",
+        )
+
+    return redirect("products")
 
 
-# ==================================================
+# =========================================================
 # CATEGORIES
-# ==================================================
+# =========================================================
 
 @login_required
 def categories(request):
+
     store = get_object_or_404(
         Store,
         owner=request.user,
     )
 
-    category_list = (
-        store.categories
-        .order_by("name")
+    categories_list = store.categories.order_by(
+        "name"
     )
 
     return render(
@@ -476,36 +651,48 @@ def categories(request):
         "store/categories.html",
         {
             "store": store,
-            "categories": category_list,
+            "categories": categories_list,
         },
     )
 
 
+# =========================================================
+# ADD CATEGORY
+# =========================================================
+
 @login_required
 def add_category(request):
+
     store = get_object_or_404(
         Store,
         owner=request.user,
     )
 
     if request.method == "POST":
+
         form = CategoryForm(
             request.POST
         )
 
         if form.is_valid():
+
             category = form.save(
                 commit=False
             )
 
             category.store = store
+
             category.save()
 
-            return redirect(
-                "categories"
+            messages.success(
+                request,
+                f"{category.name} was added successfully.",
             )
 
+            return redirect("categories")
+
     else:
+
         form = CategoryForm()
 
     return render(
@@ -518,11 +705,16 @@ def add_category(request):
     )
 
 
+# =========================================================
+# DELETE CATEGORY
+# =========================================================
+
 @login_required
 def delete_category(
     request,
     category_id,
 ):
+
     store = get_object_or_404(
         Store,
         owner=request.user,
@@ -535,29 +727,37 @@ def delete_category(
     )
 
     if request.method == "POST":
+
+        category_name = category.name
+
         category.delete()
 
-    return redirect(
-        "categories"
-    )
+        messages.success(
+            request,
+            f"{category_name} was deleted successfully.",
+        )
+
+    return redirect("categories")
 
 
-# ==================================================
+# =========================================================
 # PUBLIC STORE
-# ==================================================
+# =========================================================
 
 def public_store(
     request,
     slug,
 ):
+
     store = get_object_or_404(
         Store,
         slug=slug,
     )
 
-    products = (
-        store.products
+    products_queryset = (
+        Product.objects
         .filter(
+            store=store,
             is_available=True,
             stock__gt=0,
         )
@@ -565,52 +765,57 @@ def public_store(
         .order_by("-created_at")
     )
 
-    categories_list = (
-        store.categories
-        .order_by("name")
-    )
-
-    search_query = request.GET.get(
+    # Search
+    query = request.GET.get(
         "q",
-        ""
+        "",
     ).strip()
 
-    selected_category = request.GET.get(
-        "category",
-        ""
-    ).strip()
+    if query:
 
-    if search_query:
-        products = products.filter(
-            Q(name__icontains=search_query)
-            | Q(
-                description__icontains=search_query
-            )
+        products_queryset = products_queryset.filter(
+            Q(name__icontains=query)
+            | Q(description__icontains=query)
         )
 
-    if selected_category:
+    # Category filter
+    category_id = request.GET.get(
+        "category",
+        "",
+    ).strip()
+
+    if category_id:
+
         try:
-            category_id = int(
-                selected_category
+
+            products_queryset = products_queryset.filter(
+                category_id=int(category_id)
             )
 
-            products = products.filter(
-                category_id=category_id
-            )
+        except (TypeError, ValueError):
 
-        except ValueError:
-            selected_category = ""
+            category_id = ""
 
-    cart_data = get_cart_data(request)
-
-    cart_count = sum(
-        cart_data.values()
+    categories_list = store.categories.order_by(
+        "name"
     )
 
-    store_url = request.build_absolute_uri()
+    cart_items, cart_total = get_cart_items(
+        request
+    )
 
-    share_message = (
-        f"Check out {store.name}: "
+    cart_count = sum(
+        item["quantity"]
+        for item in cart_items
+    )
+
+    store_url = request.build_absolute_uri(
+        f"/store/{store.slug}/"
+    )
+
+    share_text = (
+        f"Check out {store.name} on "
+        f"WhatsApp Store Builder:\n"
         f"{store_url}"
     )
 
@@ -618,7 +823,7 @@ def public_store(
         "https://wa.me/?"
         + urlencode(
             {
-                "text": share_message,
+                "text": share_text,
             }
         )
     )
@@ -628,26 +833,26 @@ def public_store(
         "store/public_store.html",
         {
             "store": store,
-            "products": products,
+            "products": products_queryset,
             "categories": categories_list,
             "cart_count": cart_count,
+            "cart_total": cart_total,
             "store_url": store_url,
-            "whatsapp_share_url": (
-                whatsapp_share_url
-            ),
-            "search_query": search_query,
-            "selected_category": (
-                selected_category
-            ),
+            "whatsapp_share_url": whatsapp_share_url,
         },
     )
 
+
+# =========================================================
+# PRODUCT DETAIL
+# =========================================================
 
 def product_detail(
     request,
     slug,
     product_id,
 ):
+
     store = get_object_or_404(
         Store,
         slug=slug,
@@ -657,13 +862,12 @@ def product_detail(
         Product,
         id=product_id,
         store=store,
-        is_available=True,
-        stock__gt=0,
     )
 
     related_products = (
-        store.products
+        Product.objects
         .filter(
+            store=store,
             is_available=True,
             stock__gt=0,
         )
@@ -674,201 +878,9 @@ def product_detail(
         .order_by("-created_at")[:4]
     )
 
-    cart_data = get_cart_data(request)
-
-    cart_count = sum(
-        cart_data.values()
-    )
-
-    return render(
-        request,
-        "store/product_detail.html",
-        {
-            "store": store,
-            "product": product,
-            "related_products": (
-                related_products
-            ),
-            "cart_count": cart_count,
-        },
-    )
-
-
-# ==================================================
-# CART
-# ==================================================
-
-def add_to_cart(
-    request,
-    product_id,
-):
-    product = get_object_or_404(
-        Product,
-        id=product_id,
-        is_available=True,
-    )
-
-    cart_data = get_cart_data(
+    cart_items, cart_total = get_cart_items(
         request
     )
-
-    product_id_str = str(
-        product.id
-    )
-
-    current_quantity = cart_data.get(
-        product_id_str,
-        0,
-    )
-
-    if product.stock > 0:
-        new_quantity = min(
-            current_quantity + 1,
-            product.stock,
-        )
-
-        cart_data[
-            product_id_str
-        ] = new_quantity
-
-        request.session["cart"] = (
-            cart_data
-        )
-
-        request.session.modified = True
-
-    return redirect(
-        "cart"
-    )
-
-
-def update_cart(
-    request,
-    product_id,
-):
-    product = get_object_or_404(
-        Product,
-        id=product_id,
-        is_available=True,
-    )
-
-    cart_data = get_cart_data(
-        request
-    )
-
-    product_id_str = str(
-        product.id
-    )
-
-    if request.method == "POST":
-
-        try:
-            quantity = int(
-                request.POST.get(
-                    "quantity",
-                    1,
-                )
-            )
-
-        except (
-            TypeError,
-            ValueError,
-        ):
-            quantity = 1
-
-        if quantity <= 0:
-            cart_data.pop(
-                product_id_str,
-                None,
-            )
-
-        elif product.stock > 0:
-            cart_data[
-                product_id_str
-            ] = min(
-                quantity,
-                product.stock,
-            )
-
-        else:
-            cart_data.pop(
-                product_id_str,
-                None,
-            )
-
-        request.session["cart"] = (
-            cart_data
-        )
-
-        request.session.modified = True
-
-    return redirect(
-        "cart"
-    )
-
-
-def remove_from_cart(
-    request,
-    product_id,
-):
-    cart_data = get_cart_data(
-        request
-    )
-
-    cart_data.pop(
-        str(product_id),
-        None,
-    )
-
-    request.session["cart"] = (
-        cart_data
-    )
-
-    request.session.modified = True
-
-    return redirect(
-        "cart"
-    )
-
-
-def clear_cart(request):
-    if request.method == "POST":
-        request.session["cart"] = {}
-
-        request.session.modified = True
-
-    return redirect(
-        "cart"
-    )
-
-
-def cart(request):
-    cart_items, total = get_cart_items(
-        request
-    )
-
-    valid_ids = {
-        str(item["product"].id)
-        for item in cart_items
-    }
-
-    cart_data = get_cart_data(
-        request
-    )
-
-    cleaned_cart = {
-        product_id: quantity
-        for product_id, quantity
-        in cart_data.items()
-        if product_id in valid_ids
-    }
-
-    if cleaned_cart != cart_data:
-        request.session["cart"] = (
-            cleaned_cart
-        )
-
-        request.session.modified = True
 
     cart_count = sum(
         item["quantity"]
@@ -877,50 +889,302 @@ def cart(request):
 
     return render(
         request,
+        "store/product_detail.html",
+        {
+            "store": store,
+            "product": product,
+            "related_products": related_products,
+            "cart_count": cart_count,
+            "cart_total": cart_total,
+        },
+    )
+
+
+# =========================================================
+# ADD TO CART
+# =========================================================
+
+def add_to_cart(
+    request,
+    product_id,
+):
+
+    product = get_object_or_404(
+        Product,
+        id=product_id,
+    )
+
+    if not product.is_available:
+
+        messages.error(
+            request,
+            "This product is currently unavailable.",
+        )
+
+        return redirect(
+            request.META.get(
+                "HTTP_REFERER",
+                "/",
+            )
+        )
+
+    if product.stock <= 0:
+
+        messages.error(
+            request,
+            "This product is out of stock.",
+        )
+
+        return redirect(
+            request.META.get(
+                "HTTP_REFERER",
+                "/",
+            )
+        )
+
+    cart = get_cart_data(request)
+
+    product_key = str(
+        product.id
+    )
+
+    try:
+
+        current_quantity = int(
+            cart.get(
+                product_key,
+                0,
+            )
+        )
+
+    except (TypeError, ValueError):
+
+        current_quantity = 0
+
+    if current_quantity < product.stock:
+
+        cart[product_key] = (
+            current_quantity + 1
+        )
+
+        save_cart(
+            request,
+            cart,
+        )
+
+        messages.success(
+            request,
+            f"{product.name} added to your cart.",
+        )
+
+    else:
+
+        messages.warning(
+            request,
+            "You have reached the available stock limit.",
+        )
+
+    return redirect(
+        request.META.get(
+            "HTTP_REFERER",
+            "/",
+        )
+    )
+
+
+# =========================================================
+# UPDATE CART
+# =========================================================
+
+def update_cart(
+    request,
+    product_id,
+):
+
+    if request.method != "POST":
+        return redirect("cart")
+
+    product = get_object_or_404(
+        Product,
+        id=product_id,
+    )
+
+    cart = get_cart_data(request)
+
+    product_key = str(
+        product.id
+    )
+
+    try:
+
+        quantity = int(
+            request.POST.get(
+                "quantity",
+                1,
+            )
+        )
+
+    except (TypeError, ValueError):
+
+        quantity = 1
+
+    if quantity <= 0:
+
+        cart.pop(
+            product_key,
+            None,
+        )
+
+    elif product.stock > 0:
+
+        cart[product_key] = min(
+            quantity,
+            product.stock,
+        )
+
+    else:
+
+        cart.pop(
+            product_key,
+            None,
+        )
+
+    save_cart(
+        request,
+        cart,
+    )
+
+    return redirect("cart")
+
+
+# =========================================================
+# REMOVE FROM CART
+# =========================================================
+
+def remove_from_cart(
+    request,
+    product_id,
+):
+
+    cart = get_cart_data(request)
+
+    cart.pop(
+        str(product_id),
+        None,
+    )
+
+    save_cart(
+        request,
+        cart,
+    )
+
+    return redirect("cart")
+
+
+# =========================================================
+# CLEAR CART
+# =========================================================
+
+def clear_cart(request):
+
+    save_cart(
+        request,
+        {},
+    )
+
+    messages.success(
+        request,
+        "Your cart has been cleared.",
+    )
+
+    return redirect("cart")
+
+
+# =========================================================
+# CART
+# =========================================================
+
+def cart(request):
+
+    items, total = get_cart_items(
+        request
+    )
+
+    cart_count = sum(
+        item["quantity"]
+        for item in items
+    )
+
+    return render(
+        request,
         "store/cart.html",
         {
-            "cart_items": cart_items,
+            "items": items,
             "total": total,
             "cart_count": cart_count,
         },
     )
 
 
-# ==================================================
+# =========================================================
 # CHECKOUT
-# ==================================================
+# =========================================================
 
 def checkout(request):
-    cart_items, total = get_cart_items(
+
+    items, total = get_cart_items(
         request
     )
 
-    if not cart_items:
-        return redirect(
-            "cart"
-        )
+    if not items:
 
-    store_ids = {
-        item["product"].store_id
-        for item in cart_items
-    }
-
-    if len(store_ids) != 1:
-        return render(
+        messages.warning(
             request,
-            "store/checkout_error.html",
+            "Your cart is empty.",
         )
 
-    store = cart_items[
-        0
-    ]["product"].store
+        return redirect("cart")
+
+    store = items[0]["product"].store
+
+    # Make sure the cart does not mix stores.
+    for item in items:
+
+        if item["product"].store_id != store.id:
+
+            messages.error(
+                request,
+                "Your cart contains products from different stores.",
+            )
+
+            return redirect("cart")
 
     if request.method == "POST":
+
         form = CheckoutForm(
             request.POST
         )
 
         if form.is_valid():
+
+            # Re-check stock immediately before creating
+            # the order.
+            for item in items:
+
+                product = item["product"]
+
+                if (
+                    not product.is_available
+                    or product.stock < item["quantity"]
+                ):
+
+                    messages.error(
+                        request,
+                        f"{product.name} does not have enough stock.",
+                    )
+
+                    return redirect("cart")
+
             order = form.save(
                 commit=False
             )
@@ -930,48 +1194,66 @@ def checkout(request):
 
             order.save()
 
-            for item in cart_items:
-                order.items.create(
-                    product=item["product"],
-                    quantity=item["quantity"],
-                    price=item["product"].price,
+            for item in items:
+
+                product = item["product"]
+
+                quantity = item["quantity"]
+
+                OrderItem.objects.create(
+                    order=order,
+                    product=product,
+                    quantity=quantity,
+                    price=product.price,
                 )
 
+                # Reduce stock after successful order creation.
+                product.stock -= quantity
+
+                if product.stock == 0:
+                    product.is_available = False
+
+                product.save(
+                    update_fields=[
+                        "stock",
+                        "is_available",
+                    ]
+                )
+
+            # WhatsApp message
             message_lines = [
                 f"Hello {store.name},",
                 "",
-                "I would like to place an order:",
+                f"I would like to place order #{order.id}.",
                 "",
             ]
 
-            for item in cart_items:
+            for item in items:
+
+                product = item["product"]
+
+                quantity = item["quantity"]
+
+                subtotal = item["subtotal"]
+
                 message_lines.append(
-                    f"{item['product'].name} x "
-                    f"{item['quantity']} - "
-                    f"UGX {item['subtotal']}"
+                    f"{product.name} x {quantity} "
+                    f"= UGX {subtotal:,.0f}"
                 )
 
             message_lines.extend(
                 [
                     "",
-                    f"Total: UGX {total}",
+                    f"Total: UGX {total:,.0f}",
                     "",
-                    (
-                        f"Customer: "
-                        f"{order.customer_name}"
-                    ),
-                    (
-                        f"Phone: "
-                        f"{order.customer_phone}"
-                    ),
-                    (
-                        f"Location: "
-                        f"{order.delivery_location}"
-                    ),
+                    f"Customer: {order.customer_name}",
+                    f"Phone: {order.customer_phone}",
+                    f"Delivery location: {order.delivery_location}",
                 ]
             )
 
             if order.note:
+
                 message_lines.extend(
                     [
                         "",
@@ -979,35 +1261,57 @@ def checkout(request):
                     ]
                 )
 
-            message = "\n".join(
+            message_lines.extend(
+                [
+                    "",
+                    "Thank you.",
+                ]
+            )
+
+            whatsapp_message = "\n".join(
                 message_lines
             )
 
-            whatsapp_number = (
-                store.whatsapp_number
-                .replace("+", "")
-                .replace(" ", "")
-                .replace("-", "")
+            whatsapp_number = "".join(
+                character
+                for character in store.whatsapp_number
+                if character.isdigit()
             )
 
+            # Convert Ugandan local numbers like
+            # 07XXXXXXXX into 256XXXXXXXX.
+            if whatsapp_number.startswith("0"):
+
+                whatsapp_number = (
+                    "256"
+                    + whatsapp_number[1:]
+                )
+
             whatsapp_url = (
-                f"https://wa.me/"
-                f"{whatsapp_number}?"
+                f"https://wa.me/{whatsapp_number}?"
                 + urlencode(
                     {
-                        "text": message,
+                        "text": whatsapp_message,
                     }
                 )
             )
 
-            request.session["cart"] = {}
-            request.session.modified = True
+            save_cart(
+                request,
+                {},
+            )
+
+            messages.success(
+                request,
+                f"Order #{order.id} created successfully.",
+            )
 
             return redirect(
                 whatsapp_url
             )
 
     else:
+
         form = CheckoutForm()
 
     return render(
@@ -1015,66 +1319,52 @@ def checkout(request):
         "store/checkout.html",
         {
             "form": form,
-            "cart_items": cart_items,
+            "items": items,
             "total": total,
             "store": store,
         },
     )
 
 
-# ==================================================
+# =========================================================
 # SELLER ORDERS
-# ==================================================
+# =========================================================
 
 @login_required
 def orders(request):
+
     store = get_object_or_404(
         Store,
         owner=request.user,
     )
 
-    order_list = (
-        store.orders
-        .prefetch_related(
-            "items__product"
-        )
+    orders_queryset = (
+        Order.objects
+        .filter(store=store)
+        .prefetch_related("items__product")
         .order_by("-created_at")
     )
-
-    new_count = order_list.filter(
-        status="new"
-    ).count()
-
-    pending_count = order_list.filter(
-        status__in=[
-            "new",
-            "confirmed",
-            "processing",
-        ]
-    ).count()
-
-    completed_count = order_list.filter(
-        status="completed"
-    ).count()
 
     return render(
         request,
         "store/orders.html",
         {
             "store": store,
-            "orders": order_list,
-            "new_count": new_count,
-            "pending_count": pending_count,
-            "completed_count": completed_count,
+            "orders": orders_queryset,
         },
     )
 
+
+# =========================================================
+# UPDATE ORDER STATUS
+# =========================================================
 
 @login_required
 def update_order_status(
     request,
     order_id,
 ):
+
     store = get_object_or_404(
         Store,
         owner=request.user,
@@ -1087,23 +1377,139 @@ def update_order_status(
     )
 
     if request.method == "POST":
-        new_status = request.POST.get(
-            "status"
-        )
 
-        valid_statuses = dict(
-            Order.STATUS_CHOICES
-        )
+        new_status = request.POST.get(
+            "status",
+            "",
+        ).strip()
+
+        valid_statuses = {
+            choice[0]
+            for choice in Order.STATUS_CHOICES
+        }
 
         if new_status in valid_statuses:
+
             order.status = new_status
 
             order.save(
                 update_fields=[
-                    "status"
+                    "status",
                 ]
             )
 
-    return redirect(
-        "orders"
+            messages.success(
+                request,
+                f"Order #{order.id} updated to {order.get_status_display()}.",
+            )
+
+        else:
+
+            messages.error(
+                request,
+                "Invalid order status.",
+            )
+
+    return redirect("orders")
+
+
+# =========================================================
+# ANALYTICS
+# =========================================================
+
+@login_required
+def analytics(request):
+
+    store = get_object_or_404(
+        Store,
+        owner=request.user,
+    )
+
+    orders_queryset = (
+        Order.objects
+        .filter(store=store)
+        .prefetch_related("items__product")
+        .order_by("-created_at")
+    )
+
+    completed_orders = orders_queryset.filter(
+        status="completed"
+    )
+
+    total_orders = orders_queryset.count()
+
+    new_orders = orders_queryset.filter(
+        status="new"
+    ).count()
+
+    completed_count = completed_orders.count()
+
+    cancelled_count = orders_queryset.filter(
+        status="cancelled"
+    ).count()
+
+    total_sales = sum(
+        order.total
+        for order in completed_orders
+    )
+
+    pending_sales = sum(
+        order.total
+        for order in orders_queryset.exclude(
+            status__in=[
+                "completed",
+                "cancelled",
+            ]
+        )
+    )
+
+    # Best sellers
+    best_sellers = []
+
+    product_data = {}
+
+    for order in completed_orders:
+
+        for item in order.items.all():
+
+            product_id = item.product_id
+
+            if product_id not in product_data:
+
+                product_data[product_id] = {
+                    "name": item.product.name,
+                    "quantity": 0,
+                    "revenue": Decimal("0.00"),
+                }
+
+            product_data[product_id][
+                "quantity"
+            ] += item.quantity
+
+            product_data[product_id][
+                "revenue"
+            ] += item.price * item.quantity
+
+    best_sellers = sorted(
+        product_data.values(),
+        key=lambda item: item["quantity"],
+        reverse=True,
+    )[:10]
+
+    recent_orders = orders_queryset[:10]
+
+    return render(
+        request,
+        "store/analytics.html",
+        {
+            "store": store,
+            "total_orders": total_orders,
+            "new_orders": new_orders,
+            "completed_count": completed_count,
+            "cancelled_count": cancelled_count,
+            "total_sales": total_sales,
+            "pending_sales": pending_sales,
+            "best_sellers": best_sellers,
+            "recent_orders": recent_orders,
+        },
     )

@@ -2,9 +2,10 @@ from django.urls import path
 
 from . import views
 
+from .analytics import analytics
 
 urlpatterns = [
-
+path("analytics/", analytics, name="analytics"),
     # Home
     path(
         "",

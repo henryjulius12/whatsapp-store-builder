@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Analytics | {{ store.name }}</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .navbar {
+            background: #111827;
+            color: white;
+            padding: 14px 18px;
+        }
+
+        .nav-inner {
+            max-width: 1200px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            color: white;
+            font-weight: 800;
+            font-size: 19px;
+        }
+
+        .back {
+            color: #d1d5db;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 28px 18px 60px;
+        }
+
+        .header {
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            margin: 0 0 6px;
+            font-size: 30px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #6b7280;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .label {
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .value {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .section {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 18px;
+            margin-bottom: 22px;
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .section-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .section-body {
+            padding: 20px;
+        }
+
+        .seller-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .seller-row:last-child {
+            border-bottom: none;
+        }
+
+        .product-name {
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .product-quantity {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .revenue {
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .order-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .order-row:last-child {
+            border-bottom: none;
+        }
+
+        .order-number {
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .order-customer {
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        .order-right {
+            text-align: right;
+        }
+
+        .order-total {
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 8px;
+            border-radius: 7px;
+            background: #f3f4f6;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px 10px;
+            color: #6b7280;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .summary-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 16px;
+        }
+
+        .summary-label {
+            color: #6b7280;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .summary-value {
+            font-weight: 800;
+            font-size: 20px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .button-dark {
+            background: #111827;
+            color: white;
+        }
+
+        .button-light {
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        @media (max-width: 900px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 22px 14px 50px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .seller-row,
+            .order-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .order-right {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="nav-inner">
+
+            <a href="/" class="brand">
+                WhatsApp Store Builder
+            </a>
+
+            <a href="/" class="back">
+                ← Dashboard
+            </a>
+
+        </div>
+    </nav>
+
+
+    <main class="container">
+
+        <div class="header">
+            <h1>Store Analytics</h1>
+
+            <p>
+                Performance overview for {{ store.name }}.
+            </p>
+        </div>
+
+
+        <!-- MAIN STATISTICS -->
+
+        <section class="stats">
+
+            <div class="stat">
+
+                <div class="label">
+                    Total Orders
+                </div>
+
+                <div class="value">
+                    {{ total_orders }}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="label">
+                    New Orders
+                </div>
+
+                <div class="value">
+                    {{ new_orders }}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="label">
+                    Completed Orders
+                </div>
+
+                <div class="value">
+                    {{ completed_count }}
+                </div>
+
+            </div>
+
+
+            <div class="stat">
+
+                <div class="label">
+                    Completed Sales
+                </div>
+
+                <div class="value">
+                    UGX {{ total_sales|floatformat:0 }}
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- SALES SUMMARY -->
+
+        <section class="section">
+
+            <div class="section-header">
+                <h2>Sales Summary</h2>
+            </div>
+
+            <div class="section-body">
+
+                <div class="summary">
+
+                    <div class="summary-card">
+
+                        <div class="summary-label">
+                            Completed Sales
+                        </div>
+
+                        <div class="summary-value">
+                            UGX {{ total_sales|floatformat:0 }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <div class="summary-label">
+                            Pending Order Value
+                        </div>
+
+                        <div class="summary-value">
+                            UGX {{ pending_sales|floatformat:0 }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <div class="summary-label">
+                            Cancelled Orders
+                        </div>
+
+                        <div class="summary-value">
+                            {{ cancelled_count }}
+                        </div>
+
+                    </div>
+
+
+                    <div class="summary-card">
+
+                        <div class="summary-label">
+                            Store
+                        </div>
+
+                        <div class="summary-value">
+                            {{ store.name }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- BEST SELLING PRODUCTS -->
+
+        <section class="section">
+
+            <div class="section-header">
+                <h2>Best-Selling Products</h2>
+            </div>
+
+            <div class="section-body">
+
+                {% if best_sellers %}
+
+                    {% for product in best_sellers %}
+
+                        <div class="seller-row">
+
+                            <div>
+
+                                <div class="product-name">
+                                    {{ product.name }}
+                                </div>
+
+                                <div class="product-quantity">
+                                    {{ product.quantity }}
+                                    item{{ product.quantity|pluralize }}
+                                    sold
+                                </div>
+
+                            </div>
+
+                            <div class="revenue">
+                                UGX {{ product.revenue|floatformat:0 }}
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty">
+                        No completed product sales yet.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT ORDERS -->
+
+        <section class="section">
+
+            <div class="section-header">
+                <h2>Recent Orders</h2>
+            </div>
+
+            <div class="section-body">
+
+                {% if recent_orders %}
+
+                    {% for order in recent_orders %}
+
+                        <div class="order-row">
+
+                            <div>
+
+                                <div class="order-number">
+                                    Order #{{ order.id }}
+                                </div>
+
+                                <div class="order-customer">
+                                    {{ order.customer_name }}
+                                    ·
+                                    {{ order.created_at|date:"d M Y, H:i" }}
+                                </div>
+
+                            </div>
+
+                            <div class="order-right">
+
+                                <div class="order-total">
+                                    UGX {{ order.total|floatformat:0 }}
+                                </div>
+
+                                <span class="status">
+                                    {{ order.get_status_display }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <div class="empty">
+                        No orders yet.
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+
+        <!-- ACTIONS -->
+
+        <div class="actions">
+
+            <a
+                href="/"
+                class="button button-dark"
+            >
+                ← Back to Dashboard
+            </a>
+
+            <a
+                href="/orders/"
+                class="button button-light"
+            >
+                View Orders
+            </a>
+
+            <a
+                href="/store/{{ store.slug }}/"
+                target="_blank"
+                class="button button-light"
+            >
+                View Store
+            </a>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
