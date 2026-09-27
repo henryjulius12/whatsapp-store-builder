@@ -72,6 +72,7 @@ def get_cart_items(request):
     products = Product.objects.filter(
         id__in=product_ids,
         is_available=True,
+        stock__gt=0,
     ).select_related(
         "store",
         "category",

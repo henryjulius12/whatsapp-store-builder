@@ -95,9 +95,9 @@
         .form-group input {
             display: block;
             width: 100%;
-            height: 48px;
+            height: 52px;
             padding: 0 14px;
-            border: 1px solid #cccccc;
+            border: 2px solid #888888;
             border-radius: 10px;
             background: #ffffff;
             color: #111111;
@@ -108,6 +108,43 @@
         .form-group input:focus {
             border-color: #111111;
             box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-group input[aria-invalid="true"] {
+            border-color: #b00020;
+        }
+
+        .form-group input[aria-invalid="true"]:focus {
+            box-shadow: 0 0 0 3px rgba(176, 0, 32, 0.12);
+        }
+
+        .password-input-wrap {
+            position: relative;
+        }
+
+        .password-input-wrap input {
+            padding-right: 82px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 8px;
+            min-width: 62px;
+            height: 36px;
+            transform: translateY(-50%);
+            border: 1px solid #888888;
+            border-radius: 7px;
+            background: #ffffff;
+            color: #111111;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .password-toggle:focus-visible {
+            outline: 2px solid #111111;
+            outline-offset: 2px;
         }
 
         .help-text {
@@ -133,6 +170,10 @@
             margin-bottom: 20px;
             color: #a00000;
             font-size: 14px;
+        }
+
+        .error-box p {
+            margin: 0;
         }
 
         .submit-button {
@@ -216,8 +257,10 @@
             </div>
 
             {% if form.non_field_errors %}
-                <div class="error-box">
-                    {{ form.non_field_errors }}
+                <div class="error-box" role="alert" aria-live="polite">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
                 </div>
             {% endif %}
 
@@ -236,18 +279,20 @@
                         value="{{ form.username.value|default:'' }}"
                         autocomplete="username"
                         placeholder="Enter your username"
+                        aria-invalid="{% if form.username.errors %}true{% else %}false{% endif %}"
+                        aria-describedby="username-help{% if form.username.errors %} username-errors{% endif %}"
                         required
                     >
 
                     {% if form.username.errors %}
-                        <ul class="error-list">
+                        <ul class="error-list" id="username-errors" role="alert" aria-live="polite">
                             {% for error in form.username.errors %}
                                 <li>{{ error }}</li>
                             {% endfor %}
                         </ul>
                     {% endif %}
 
-                    <div class="help-text">
+                    <div class="help-text" id="username-help">
                         Choose a username you will use to log in.
                     </div>
                 </div>
@@ -264,11 +309,13 @@
                         value="{{ form.email.value|default:'' }}"
                         autocomplete="email"
                         placeholder="Enter your email"
+                        aria-invalid="{% if form.email.errors %}true{% else %}false{% endif %}"
+                        {% if form.email.errors %}aria-describedby="email-errors"{% endif %}
                         required
                     >
 
                     {% if form.email.errors %}
-                        <ul class="error-list">
+                        <ul class="error-list" id="email-errors" role="alert" aria-live="polite">
                             {% for error in form.email.errors %}
                                 <li>{{ error }}</li>
                             {% endfor %}
@@ -281,24 +328,31 @@
                         Password
                     </label>
 
-                    <input
-                        type="password"
-                        name="{{ form.password1.name }}"
-                        id="{{ form.password1.id_for_label }}"
-                        autocomplete="new-password"
-                        placeholder="Create a password"
-                        required
-                    >
+                    <div class="password-input-wrap">
+                        <input
+                            type="password"
+                            name="{{ form.password1.name }}"
+                            id="{{ form.password1.id_for_label }}"
+                            autocomplete="new-password"
+                            placeholder="Create a password"
+                            aria-invalid="{% if form.password1.errors %}true{% else %}false{% endif %}"
+                            aria-describedby="password1-help{% if form.password1.errors %} password1-errors{% endif %}"
+                            required
+                        >
+                        <button type="button" class="password-toggle" data-password-toggle
+                            aria-controls="{{ form.password1.id_for_label }}"
+                            aria-label="Show password" aria-pressed="false">Show</button>
+                    </div>
 
                     {% if form.password1.errors %}
-                        <ul class="error-list">
+                        <ul class="error-list" id="password1-errors" role="alert" aria-live="polite">
                             {% for error in form.password1.errors %}
                                 <li>{{ error }}</li>
                             {% endfor %}
                         </ul>
                     {% endif %}
 
-                    <div class="help-text">
+                    <div class="help-text" id="password1-help">
                         Use a strong password that you can remember.
                     </div>
                 </div>
@@ -308,17 +362,24 @@
                         Confirm Password
                     </label>
 
-                    <input
-                        type="password"
-                        name="{{ form.password2.name }}"
-                        id="{{ form.password2.id_for_label }}"
-                        autocomplete="new-password"
-                        placeholder="Enter the password again"
-                        required
-                    >
+                    <div class="password-input-wrap">
+                        <input
+                            type="password"
+                            name="{{ form.password2.name }}"
+                            id="{{ form.password2.id_for_label }}"
+                            autocomplete="new-password"
+                            placeholder="Enter the password again"
+                            aria-invalid="{% if form.password2.errors %}true{% else %}false{% endif %}"
+                            {% if form.password2.errors %}aria-describedby="password2-errors"{% endif %}
+                            required
+                        >
+                        <button type="button" class="password-toggle" data-password-toggle
+                            aria-controls="{{ form.password2.id_for_label }}"
+                            aria-label="Show confirmation password" aria-pressed="false">Show</button>
+                    </div>
 
                     {% if form.password2.errors %}
-                        <ul class="error-list">
+                        <ul class="error-list" id="password2-errors" role="alert" aria-live="polite">
                             {% for error in form.password2.errors %}
                                 <li>{{ error }}</li>
                             {% endfor %}
@@ -341,5 +402,27 @@
 
     </main>
 
+    <script>
+        document.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
+            const input = document.getElementById(
+                toggle.getAttribute("aria-controls")
+            );
+
+            if (!input) return;
+
+            toggle.addEventListener("click", () => {
+                const showPassword = input.type === "password";
+                const actionLabel = showPassword ? "Hide" : "Show";
+                const fieldLabel = input.name === "password2"
+                    ? "confirmation password"
+                    : "password";
+
+                input.type = showPassword ? "text" : "password";
+                toggle.textContent = actionLabel;
+                toggle.setAttribute("aria-pressed", String(showPassword));
+                toggle.setAttribute("aria-label", actionLabel + " " + fieldLabel);
+            });
+        });
+    </script>
 </body>
 </html>

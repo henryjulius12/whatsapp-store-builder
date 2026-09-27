@@ -1,4 +1,7 @@
 
+from decimal import Decimal
+
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.contrib.auth.models import User
 
@@ -54,7 +57,13 @@ class Product(models.Model):
     description = models.TextField(blank=True)
     price = models.DecimalField(
         max_digits=12,
-        decimal_places=2
+        decimal_places=2,
+        validators=[
+            MinValueValidator(
+                Decimal("0.00"),
+                message="Price cannot be negative.",
+            ),
+        ],
     )
     image = models.ImageField(
         upload_to="products/",
@@ -65,8 +74,18 @@ class Product(models.Model):
     is_available = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(price__gte=0),
+                name="product_price_non_negative",
+            ),
+        ]
+
     def __str__(self):
         return self.name
+
+
 class Order(models.Model):
     STATUS_CHOICES = [
         ("new", "New"),
