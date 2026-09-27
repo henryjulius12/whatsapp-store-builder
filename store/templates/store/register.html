@@ -3,402 +3,188 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Create Account | WhatsApp Store Builder</title>
 
     <style>
         * {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
         }
 
         body {
-            font-family: Inter, ui-sans-serif, system-ui, -apple-system,
-                         BlinkMacSystemFont, "Segoe UI", sans-serif;
-            min-height: 100vh;
-            background:
-                radial-gradient(circle at top left, rgba(0, 0, 0, 0.05), transparent 30%),
-                radial-gradient(circle at bottom right, rgba(0, 0, 0, 0.04), transparent 30%),
-                #f5f5f5;
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f5f5;
             color: #111111;
         }
 
-        a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        .page {
-            min-height: 100vh;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-        }
-
-        /* LEFT PANEL */
-
-        .intro-panel {
-            position: relative;
-            overflow: hidden;
+        .navbar {
+            width: 100%;
             background: #111111;
-            color: white;
-            padding: 42px 7vw;
+            color: #ffffff;
+            padding: 18px 30px;
+        }
+
+        .navbar-inner {
+            max-width: 1200px;
+            margin: auto;
             display: flex;
-            flex-direction: column;
+            align-items: center;
             justify-content: space-between;
         }
 
-        .intro-panel::before {
-            content: "";
-            position: absolute;
-            width: 340px;
-            height: 340px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.04);
-            top: -120px;
-            right: -100px;
-        }
-
-        .intro-panel::after {
-            content: "";
-            position: absolute;
-            width: 260px;
-            height: 260px;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.035);
-            bottom: -100px;
-            left: -100px;
-        }
-
         .brand {
-            position: relative;
-            z-index: 2;
-            display: inline-flex;
-            align-items: center;
-            gap: 11px;
-            width: fit-content;
-            font-weight: 800;
-            font-size: 18px;
-            letter-spacing: -0.4px;
-        }
-
-        .brand-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            background: white;
-            color: #111111;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            font-size: 18px;
-        }
-
-        .intro-content {
-            position: relative;
-            z-index: 2;
-            max-width: 540px;
-            margin: auto 0;
-            padding: 65px 0;
-        }
-
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 7px 11px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.05);
-            color: #d4d4d4;
-            font-size: 12px;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 20px;
             font-weight: 700;
-            margin-bottom: 22px;
         }
 
-        .eyebrow-dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: white;
-        }
-
-        .intro-content h1 {
-            font-size: clamp(38px, 5vw, 62px);
-            line-height: 1.02;
-            letter-spacing: -2.8px;
-            margin-bottom: 22px;
-        }
-
-        .intro-content p {
-            color: #bdbdbd;
-            font-size: 16px;
-            line-height: 1.75;
-            max-width: 500px;
-        }
-
-        .benefits {
-            position: relative;
-            z-index: 2;
-            display: grid;
-            gap: 12px;
-        }
-
-        .benefit {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: #dcdcdc;
+        .nav-link {
+            color: #ffffff;
+            text-decoration: none;
             font-size: 14px;
+            font-weight: 600;
         }
 
-        .benefit-icon {
-            width: 30px;
-            height: 30px;
-            flex-shrink: 0;
-            border-radius: 9px;
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            background: rgba(255, 255, 255, 0.05);
+        .page {
+            min-height: calc(100vh - 68px);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 13px;
+            padding: 40px 20px;
         }
 
-        /* RIGHT PANEL */
-
-        .form-panel {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 40px 7vw;
-        }
-
-        .form-wrapper {
+        .register-card {
             width: 100%;
-            max-width: 480px;
+            max-width: 500px;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
         }
 
-        .topbar {
-            display: flex;
-            justify-content: flex-end;
-            align-items: center;
-            margin-bottom: 38px;
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        .header p {
+            margin: 0;
+            color: #666666;
             font-size: 14px;
-            color: #6f6f6f;
-        }
-
-        .login-link {
-            color: #111111;
-            font-weight: 700;
-            padding: 9px 13px;
-            border-radius: 10px;
-            border: 1px solid #dddddd;
-            background: white;
-            transition: 0.2s ease;
-        }
-
-        .login-link:hover {
-            border-color: #111111;
-            transform: translateY(-1px);
-        }
-
-        .form-header {
-            margin-bottom: 27px;
-        }
-
-        .form-header h2 {
-            font-size: 38px;
-            letter-spacing: -1.7px;
-            line-height: 1.1;
-            margin-bottom: 10px;
-        }
-
-        .form-header p {
-            color: #727272;
-            line-height: 1.6;
-            font-size: 15px;
-        }
-
-        .form-card {
-            background: white;
-            border: 1px solid #e7e7e7;
-            border-radius: 22px;
-            padding: 30px;
-            box-shadow:
-                0 18px 45px rgba(0, 0, 0, 0.07),
-                0 2px 8px rgba(0, 0, 0, 0.03);
-        }
-
-        .message {
-            padding: 13px 14px;
-            border-radius: 12px;
-            background: #fff4f4;
-            border: 1px solid #f1d5d5;
-            color: #9d2222;
-            margin-bottom: 20px;
-            font-size: 13px;
             line-height: 1.5;
         }
 
-        .field {
-            margin-bottom: 18px;
+        .form-group {
+            margin-bottom: 20px;
         }
 
-        .field label {
+        .form-group label {
             display: block;
             margin-bottom: 8px;
-            font-size: 13px;
-            font-weight: 750;
+            font-size: 14px;
+            font-weight: 600;
             color: #222222;
         }
 
-        .field input {
+        .form-group input {
+            display: block;
             width: 100%;
-            height: 49px;
-            border: 1px solid #dcdcdc;
-            border-radius: 12px;
+            height: 48px;
             padding: 0 14px;
-            outline: none;
-            background: #fafafa;
+            border: 1px solid #cccccc;
+            border-radius: 10px;
+            background: #ffffff;
             color: #111111;
-            font-size: 14px;
-            transition: 0.2s ease;
+            font-size: 15px;
+            outline: none;
         }
 
-        .field input:focus {
+        .form-group input:focus {
             border-color: #111111;
-            background: white;
-            box-shadow: 0 0 0 4px rgba(17, 17, 17, 0.06);
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
         }
 
-        .field-errors {
+        .help-text {
             margin-top: 7px;
-            color: #b42318;
+            color: #777777;
             font-size: 12px;
-            line-height: 1.45;
+            line-height: 1.5;
         }
 
-        .password-help {
-            margin-top: 7px;
-            color: #858585;
-            font-size: 11px;
-            line-height: 1.5;
+        .error-list {
+            list-style: none;
+            margin: 7px 0 0;
+            padding: 0;
+            color: #b00020;
+            font-size: 13px;
+        }
+
+        .error-box {
+            background: #fff3f3;
+            border: 1px solid #efcaca;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            color: #a00000;
+            font-size: 14px;
         }
 
         .submit-button {
             width: 100%;
-            height: 52px;
-            margin-top: 7px;
+            height: 50px;
             border: none;
-            border-radius: 13px;
+            border-radius: 10px;
             background: #111111;
-            color: white;
-            font-size: 14px;
-            font-weight: 800;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 700;
             cursor: pointer;
-            transition: 0.2s ease;
+            margin-top: 5px;
         }
 
         .submit-button:hover {
-            background: #252525;
-            transform: translateY(-1px);
-            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.14);
+            background: #2b2b2b;
         }
 
-        .helper {
-            margin-top: 20px;
+        .login-area {
             text-align: center;
-            font-size: 13px;
-            color: #7a7a7a;
+            margin-top: 22px;
+            font-size: 14px;
+            color: #666666;
         }
 
-        .helper a {
+        .login-area a {
             color: #111111;
             font-weight: 700;
+            text-decoration: none;
         }
 
-        .security-note {
-            margin-top: 18px;
-            padding: 14px;
-            border-radius: 13px;
-            background: #f7f7f7;
-            border: 1px solid #ececec;
-            color: #696969;
-            font-size: 12px;
-            line-height: 1.55;
-            text-align: center;
+        .login-area a:hover {
+            text-decoration: underline;
         }
 
-        /* MOBILE */
+        @media (max-width: 600px) {
+            .navbar {
+                padding: 16px 18px;
+            }
 
-        @media (max-width: 900px) {
             .page {
-                grid-template-columns: 1fr;
+                padding: 25px 15px;
             }
 
-            .intro-panel {
-                min-height: 390px;
-                padding: 30px 7vw;
+            .register-card {
+                padding: 25px 20px;
+                border-radius: 15px;
             }
 
-            .intro-content {
-                padding: 42px 0;
-            }
-
-            .intro-content h1 {
-                font-size: 42px;
-            }
-
-            .benefits {
-                display: none;
-            }
-
-            .form-panel {
-                min-height: auto;
-                padding: 45px 7vw 60px;
-            }
-
-            .topbar {
-                margin-bottom: 30px;
-            }
-        }
-
-        @media (max-width: 560px) {
-            .intro-panel {
-                min-height: 335px;
-            }
-
-            .intro-content {
-                padding: 30px 0 15px;
-            }
-
-            .intro-content h1 {
-                font-size: 36px;
-                letter-spacing: -1.8px;
-            }
-
-            .intro-content p {
-                font-size: 14px;
-            }
-
-            .form-panel {
-                padding: 30px 18px 45px;
-            }
-
-            .form-card {
-                padding: 22px;
-                border-radius: 18px;
-            }
-
-            .form-header h2 {
-                font-size: 32px;
-            }
-
-            .topbar {
-                justify-content: center;
+            .header h1 {
+                font-size: 26px;
             }
         }
     </style>
@@ -406,221 +192,154 @@
 
 <body>
 
-<div class="page">
+    <nav class="navbar">
+        <div class="navbar-inner">
+            <a href="{% url 'home' %}" class="brand">
+                WhatsApp Store Builder
+            </a>
 
-    <!-- LEFT SIDE -->
-    <section class="intro-panel">
-
-        <a href="{% url 'home' %}" class="brand">
-            <span class="brand-icon">W</span>
-            <span>WhatsApp Store Builder</span>
-        </a>
-
-        <div class="intro-content">
-
-            <div class="eyebrow">
-                <span class="eyebrow-dot"></span>
-                Start selling online
-            </div>
-
-            <h1>
-                Build your<br>
-                store.
-            </h1>
-
-            <p>
-                Create your seller account and build a professional
-                online catalogue that lets customers discover your
-                products and order through WhatsApp.
-            </p>
-
+            <a href="{% url 'login' %}" class="nav-link">
+                Log In
+            </a>
         </div>
+    </nav>
 
-        <div class="benefits">
+    <main class="page">
 
-            <div class="benefit">
-                <span class="benefit-icon">✓</span>
-                <span>Create your own online store</span>
-            </div>
+        <div class="register-card">
 
-            <div class="benefit">
-                <span class="benefit-icon">✓</span>
-                <span>Add products and organize categories</span>
-            </div>
-
-            <div class="benefit">
-                <span class="benefit-icon">✓</span>
-                <span>Receive and manage customer orders</span>
-            </div>
-
-        </div>
-
-    </section>
-
-
-    <!-- RIGHT SIDE -->
-    <section class="form-panel">
-
-        <div class="form-wrapper">
-
-            <div class="topbar">
-                <span style="margin-right: 10px;">Already have an account?</span>
-
-                <a href="{% url 'login' %}" class="login-link">
-                    Sign in
-                </a>
-            </div>
-
-            <div class="form-header">
-
-                <h2>Create account</h2>
-
+            <div class="header">
+                <h1>Create Account</h1>
                 <p>
-                    Set up your seller account to start building your store.
+                    Create your seller account and start building your online store.
                 </p>
-
             </div>
 
+            {% if form.non_field_errors %}
+                <div class="error-box">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
 
-            <div class="form-card">
+            <form method="POST">
+                {% csrf_token %}
 
-                {% if form.non_field_errors %}
-                    <div class="message">
-                        {% for error in form.non_field_errors %}
-                            {{ error }}
-                        {% endfor %}
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}">
+                        Username
+                    </label>
+
+                    <input
+                        type="text"
+                        name="{{ form.username.name }}"
+                        id="{{ form.username.id_for_label }}"
+                        value="{{ form.username.value|default:'' }}"
+                        autocomplete="username"
+                        placeholder="Enter your username"
+                        required
+                    >
+
+                    {% if form.username.errors %}
+                        <ul class="error-list">
+                            {% for error in form.username.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+
+                    <div class="help-text">
+                        Choose a username you will use to log in.
                     </div>
-                {% endif %}
+                </div>
 
-                {% if messages %}
-                    {% for message in messages %}
-                        <div class="message">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                {% endif %}
+                <div class="form-group">
+                    <label for="{{ form.email.id_for_label }}">
+                        Email
+                    </label>
 
-                <form method="post">
-                    {% csrf_token %}
+                    <input
+                        type="email"
+                        name="{{ form.email.name }}"
+                        id="{{ form.email.id_for_label }}"
+                        value="{{ form.email.value|default:'' }}"
+                        autocomplete="email"
+                        placeholder="Enter your email"
+                        required
+                    >
 
-                    <!-- USERNAME -->
-                    <div class="field">
+                    {% if form.email.errors %}
+                        <ul class="error-list">
+                            {% for error in form.email.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
 
-                        <label for="{{ form.username.id_for_label }}">
-                            Username
-                        </label>
+                <div class="form-group">
+                    <label for="{{ form.password1.id_for_label }}">
+                        Password
+                    </label>
 
-                        {{ form.username }}
+                    <input
+                        type="password"
+                        name="{{ form.password1.name }}"
+                        id="{{ form.password1.id_for_label }}"
+                        autocomplete="new-password"
+                        placeholder="Create a password"
+                        required
+                    >
 
-                        {% if form.username.errors %}
-                            <div class="field-errors">
-                                {% for error in form.username.errors %}
-                                    {{ error }}
-                                {% endfor %}
-                            </div>
-                        {% endif %}
+                    {% if form.password1.errors %}
+                        <ul class="error-list">
+                            {% for error in form.password1.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
 
+                    <div class="help-text">
+                        Use a strong password that you can remember.
                     </div>
+                </div>
 
+                <div class="form-group">
+                    <label for="{{ form.password2.id_for_label }}">
+                        Confirm Password
+                    </label>
 
-                    <!-- EMAIL -->
-                    <div class="field">
+                    <input
+                        type="password"
+                        name="{{ form.password2.name }}"
+                        id="{{ form.password2.id_for_label }}"
+                        autocomplete="new-password"
+                        placeholder="Enter the password again"
+                        required
+                    >
 
-                        <label for="{{ form.email.id_for_label }}">
-                            Email address
-                        </label>
+                    {% if form.password2.errors %}
+                        <ul class="error-list">
+                            {% for error in form.password2.errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </div>
 
-                        {{ form.email }}
+                <button type="submit" class="submit-button">
+                    Create Account
+                </button>
 
-                        {% if form.email.errors %}
-                            <div class="field-errors">
-                                {% for error in form.email.errors %}
-                                    {{ error }}
-                                {% endfor %}
-                            </div>
-                        {% endif %}
+            </form>
 
-                    </div>
-
-
-                    <!-- PASSWORD -->
-                    <div class="field">
-
-                        <label for="{{ form.password1.id_for_label }}">
-                            Password
-                        </label>
-
-                        {{ form.password1 }}
-
-                        {% if form.password1.errors %}
-                            <div class="field-errors">
-                                {% for error in form.password1.errors %}
-                                    {{ error }}
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-
-                        {% if form.password1.help_text %}
-                            <div class="password-help">
-                                {{ form.password1.help_text|safe }}
-                            </div>
-                        {% endif %}
-
-                    </div>
-
-
-                    <!-- CONFIRM PASSWORD -->
-                    <div class="field">
-
-                        <label for="{{ form.password2.id_for_label }}">
-                            Confirm password
-                        </label>
-
-                        {{ form.password2 }}
-
-                        {% if form.password2.errors %}
-                            <div class="field-errors">
-                                {% for error in form.password2.errors %}
-                                    {{ error }}
-                                {% endfor %}
-                            </div>
-                        {% endif %}
-
-                    </div>
-
-
-                    <button type="submit" class="submit-button">
-                        Create Seller Account
-                    </button>
-
-                </form>
-
-            </div>
-
-
-            <div class="helper">
-
-                Already registered?
-
-                <a href="{% url 'login' %}">
-                    Sign in
-                </a>
-
-            </div>
-
-
-            <div class="security-note">
-
-                Your account is used to securely manage your store,
-                products, orders and seller dashboard.
-
+            <div class="login-area">
+                Already have an account?
+                <a href="{% url 'login' %}">Log in</a>
             </div>
 
         </div>
 
-    </section>
-
-</div>
+    </main>
 
 </body>
 </html>
