@@ -1,0 +1,22 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "ollama/gpt-oss:120b-cloud",
+  "provider": {
+    "ollama": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama - Windows",
+      "options": {
+        "baseURL": "http://10.6.1.17:11434/v1"
+      },
+      "models": {
+        "gpt-oss:120b-cloud": {
+          "name": "GPT-OSS 120B Cloud"
+        },
+        "qwen2.5-coder:3b": {
+          "name": "Qwen 2.5 Coder 3B"
+        }
+      }
+    }
+  }
+}
+

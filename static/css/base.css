@@ -1,0 +1,416 @@
+/* Base stylesheet for WhatsApp Store Builder UI */
+
+/* ---- CSS Variables (Design Tokens) ---- */
+:root {
+    /* Colors */
+    --bg: #f5f5f5;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --border: #e7ebf0;
+    --text: #111827;
+    --muted: #6b7280;
+    --muted-2: #9ca3af;
+    --dark: #111827;
+    --dark-2: #1f2937;
+    --success-bg: #ecfdf5;
+    --success-text: #047857;
+    --warning-bg: #fff7ed;
+    --warning-text: #c2410c;
+    --error-bg: #fef2f2;
+    --error-text: #b91c1c;
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    /* Radii */
+    --radius: 12px;
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.07);
+}
+
+/* ---- Global Reset ---- */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+/* ---- Utility Classes ---- */
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 42px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 800;
+    transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: var(--dark);
+    color: #ffffff;
+    border: 1px solid transparent;
+}
+
+.btn-primary:hover {
+    transform: translateY(-1px);
+    background: #252525; /* slightly lighter on hover */
+}
+
+.btn-secondary {
+    background: var(--surface-soft);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+    transform: translateY(-1px);
+    background: var(--surface);
+    color: var(--dark);
+}
+
+/* Focus visible for accessibility */
+.btn:focus-visible,
+.nav-link:focus-visible,
+.nav-button:focus-visible {
+    outline: 2px solid var(--dark-2);
+    outline-offset: 2px;
+}
+
+/* Card */
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+}
+
+/* Navbar (keeps existing class name) */
+.navbar {
+    /* Existing navbar styles kept */
+    min-height: 70px;
+    background: var(--dark);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0 var(--space-5);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+/* Nav inner container */
+.nav-inner {
+    max-width: 1240px;
+    min-height: 68px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+/* Nav links */
+.nav-link {
+    color: #d1d5db;
+    padding: 8px 11px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.18s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #1f2937;
+    color: #ffffff;
+}
+    min-height: 70px;
+    background: var(--dark);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: 0 var(--space-5);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+/* Responsive Grid for product listings */
+.grid-responsive {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-4);
+}
+
+/* Two‑column layout (used for cart/checkout) */
+.grid-two-col {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(290px, 0.65fr);
+    gap: var(--space-5);
+    align-items: start;
+}
+
+/* Badge / status pill */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 38px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 750;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+}
+
+.badge .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--dark);
+}
+
+/* Helper for product image aspect ratio */
+.aspect-ratio-4-3 {
+    position: relative;
+    width: 100%;
+    padding-top: 75%; /* 4:3 ratio */
+}
+
+.aspect-ratio-4-3 img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Typography helpers */
+.text-muted { color: var(--muted); }
+.text-muted-2 { color: var(--muted-2); }
+
+/* Utility spacing */
+.mt-1 { margin-top: var(--space-1); }
+.mt-2 { margin-top: var(--space-2); }
+.mb-1 { margin-bottom: var(--space-1); }
+.mb-2 { margin-bottom: var(--space-2); }
+.mb-3 { margin-bottom: var(--space-3); }
+.mb-4 { margin-bottom: var(--space-4); }
+
+
+/* Products page layout improvements */
+.products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    margin-top: var(--space-4);
+    gap: var(--space-4);
+}
+
+.product-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.product-image {
+    position: relative;
+    width: 100%;
+    padding-top: 75%; /* 4:3 aspect ratio */
+    background: var(--surface-soft);
+    overflow: hidden;
+}
+
+.product-image img, .product-image .image-placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: var(--muted);
+}
+
+
+    .product-body {
+        padding: var(--space-4);
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        line-height: 1.6;
+    }
+
+.product-body .category-name {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: var(--space-1);
+}
+
+.product-body .product-name {
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: var(--space-2) 0;
+    color: var(--dark);
+}
+
+.product-body .description {
+    font-size: 0.9rem;
+    color: var(--muted-2);
+    margin-bottom: var(--space-3);
+    flex-grow: 1;
+}
+
+.product-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-3);
+}
+
+.product-info .price {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.product-info .stock {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.product-info .stock .stock-label {
+    margin-right: var(--space-1);
+}
+
+.product-info .stock .stock-value {
+    font-weight: 600;
+    color: var(--text);
+}
+
+.product-actions {
+    display: flex;
+    gap: var(--space-2);
+    margin-top: auto;
+}
+
+.product-actions .action-button {
+    flex: 1;
+    text-align: center;
+    padding: var(--space-2);
+    border-radius: var(--radius);
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: background 0.18s ease;
+}
+
+.product-actions .edit-button {
+    background: var(--surface-soft);
+    color: var(--dark);
+    border: 1px solid var(--border);
+}
+
+.product-actions .edit-button:hover {
+    background: var(--surface);
+}
+
+.product-actions .delete-button {
+    background: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid var(--error-text);
+}
+
+.product-actions .delete-button:hover {
+    background: var(--error-text);
+    color: #fff;
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 42px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 800;
+    transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.button:hover {
+    transform: translateY(-1px);
+}
+
+.button-dark {
+    background: var(--dark);
+    color: #ffffff;
+    border: 1px solid transparent;
+    box-shadow: 0 6px 16px rgba(17, 24, 39, 0.13);
+}
+
+.button-dark:hover {
+    background: var(--dark-2);
+}
+
+.button-light {
+    background: #ffffff;
+    color: var(--dark);
+    border: 1px solid var(--border);
+}
+
+.button-light:hover {
+    background: #f8fafc;
+}
+
