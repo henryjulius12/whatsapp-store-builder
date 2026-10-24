@@ -27,9 +27,6 @@
 
         </a>
 
-    </a>
-
-
     {% if store %}
 
         <div class="nav-links">
@@ -58,6 +55,14 @@
                 Logout
             </a>
 
+        </div>
+
+    {% else %}
+
+        <div class="nav-links">
+            <a href="{% url 'logout' %}" class="nav-link logout-link">
+                Logout
+            </a>
         </div>
 
     {% endif %}
@@ -610,26 +615,60 @@
 
         <section class="setup-card">
 
-            <div class="setup-icon">
-                W
+            <div class="setup-badge">
+                <span class="setup-icon">🛍️</span>
+                <span>Ready to begin</span>
             </div>
 
-            <h2>
-                Create your store
-            </h2>
+            <h1>
+                Build your store in a few minutes.
+            </h1>
 
             <p>
-                Your seller account is ready. Set up your store to add
-                products, receive customer orders and start sharing your
-                storefront.
+                Your seller account is ready. Add your business details,
+                connect WhatsApp and get a shareable storefront for customers.
             </p>
 
             <a
                 href="{% url 'create_store' %}"
                 class="setup-button"
             >
-                Create My Store
+                Create My Store <span aria-hidden="true">→</span>
             </a>
+
+            <div class="setup-benefits">
+
+                <div class="setup-benefit">
+                    <span>✓</span>
+                    <div>
+                        <strong>Your own store link</strong>
+                        <small>Share products with customers anywhere.</small>
+                    </div>
+                </div>
+
+                <div class="setup-benefit">
+                    <span>✓</span>
+                    <div>
+                        <strong>Orders through WhatsApp</strong>
+                        <small>Receive customer requests on your number.</small>
+                    </div>
+                </div>
+
+                <div class="setup-benefit">
+                    <span>✓</span>
+                    <div>
+                        <strong>Easy product management</strong>
+                        <small>Add products, categories, prices and stock.</small>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="setup-steps" aria-label="Store setup steps">
+                <span><b>1</b> Add store details</span>
+                <span><b>2</b> Add products</span>
+                <span><b>3</b> Share your link</span>
+            </div>
 
         </section>
 

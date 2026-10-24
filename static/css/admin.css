@@ -386,19 +386,124 @@ h1 {
 }
 
 .setup-card {
-    margin: 8vh auto;
-    max-width: 560px;
-    padding: 42px 28px;
+    margin: clamp(28px, 8vh, 86px) auto;
+    max-width: 720px;
+    padding: clamp(28px, 5vw, 52px);
 }
 
 .setup-icon {
-    margin-bottom: 18px;
+    align-items: center;
+    background: var(--green-bg);
+    border-radius: 12px;
+    display: inline-flex;
+    font-size: 21px;
+    height: 44px;
+    justify-content: center;
+    width: 44px;
+}
+
+.setup-badge {
+    align-items: center;
+    color: var(--green-text);
+    display: inline-flex;
+    font-size: 13px;
+    font-weight: 800;
+    gap: 10px;
+}
+
+.setup-card h1 {
+    font-size: clamp(30px, 5vw, 44px);
+    letter-spacing: -.8px;
+    line-height: 1.12;
+    margin: 18px auto 0;
+    max-width: 560px;
 }
 
 .setup-card p {
+    color: var(--muted);
     line-height: 1.6;
     margin: 12px auto 22px;
     max-width: 430px;
+}
+
+.setup-button {
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 30px;
+}
+
+.setup-benefits {
+    display: grid;
+    gap: 12px;
+    margin: 0 auto;
+    max-width: 520px;
+    text-align: left;
+}
+
+.setup-benefit {
+    align-items: center;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    gap: 11px;
+    padding: 12px 14px;
+}
+
+.setup-benefit > span {
+    align-items: center;
+    background: var(--green-bg);
+    border-radius: 50%;
+    color: var(--green-text);
+    display: inline-flex;
+    flex: 0 0 25px;
+    font-size: 12px;
+    font-weight: 900;
+    height: 25px;
+    justify-content: center;
+}
+
+.setup-benefit strong,
+.setup-benefit small {
+    display: block;
+}
+
+.setup-benefit strong {
+    font-size: 13px;
+}
+
+.setup-benefit small {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+.setup-steps {
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 11px;
+    gap: 13px;
+    justify-content: center;
+    margin-top: 28px;
+}
+
+.setup-steps span {
+    align-items: center;
+    display: inline-flex;
+    gap: 6px;
+}
+
+.setup-steps b {
+    align-items: center;
+    background: #eef2f7;
+    border-radius: 50%;
+    color: var(--dark);
+    display: inline-flex;
+    font-size: 10px;
+    height: 20px;
+    justify-content: center;
+    width: 20px;
 }
 
 .footer-note {
@@ -430,5 +535,19 @@ h1 {
 
     .actions-grid {
         grid-template-columns: 1fr;
+    }
+
+    .setup-card {
+        text-align: left;
+    }
+
+    .setup-card h1,
+    .setup-card p {
+        margin-left: 0;
+    }
+
+    .setup-steps {
+        align-items: flex-start;
+        flex-direction: column;
     }
 }
