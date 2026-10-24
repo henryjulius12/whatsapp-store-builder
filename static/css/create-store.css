@@ -1,0 +1,377 @@
+/* First-time store setup, built to match the seller pages. */
+body {
+    margin: 0;
+}
+
+.container {
+    margin: 0 auto;
+    max-width: 1150px;
+    padding: 34px 20px 70px;
+}
+
+.page-header {
+    margin-bottom: 22px;
+    max-width: 680px;
+}
+
+.eyebrow {
+    color: var(--green-text);
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+.page-header h1 {
+    font-size: clamp(30px, 4vw, 42px);
+    letter-spacing: -.7px;
+    line-height: 1.12;
+    margin: 0 0 10px;
+}
+
+.page-header p {
+    color: var(--muted);
+    margin: 0;
+    max-width: 620px;
+}
+
+.setup-progress {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 24px;
+}
+
+.setup-step {
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    display: flex;
+    gap: 10px;
+    min-height: 76px;
+    padding: 12px;
+}
+
+.setup-step.active {
+    background: var(--green-bg);
+    border-color: #a7f3d0;
+}
+
+.step-badge {
+    align-items: center;
+    background: #eef2f7;
+    border-radius: 50%;
+    color: var(--dark);
+    display: inline-flex;
+    flex: 0 0 30px;
+    font-size: 13px;
+    font-weight: 800;
+    height: 30px;
+    justify-content: center;
+}
+
+.setup-step.active .step-badge {
+    background: var(--green-text);
+    color: #fff;
+}
+
+.setup-step strong,
+.setup-step span:not(.step-badge) {
+    display: block;
+}
+
+.setup-step strong {
+    font-size: 12px;
+}
+
+.setup-step span:not(.step-badge) {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 2px;
+}
+
+.layout {
+    align-items: start;
+    display: grid;
+    gap: 22px;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, .75fr);
+}
+
+.form-card,
+.why-card,
+.steps-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow-sm);
+}
+
+.form-card {
+    padding: 28px;
+}
+
+.section {
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+    padding-bottom: 28px;
+}
+
+.section:last-of-type {
+    border-bottom: 0;
+    margin-bottom: 0;
+}
+
+.section-heading {
+    margin-bottom: 20px;
+}
+
+.section-heading h2 {
+    font-size: 18px;
+    letter-spacing: -.2px;
+    margin: 0 0 5px;
+}
+
+.section-heading p,
+.help-text,
+.upload-description,
+.benefit-content span,
+.step-text span {
+    color: var(--muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+.field {
+    margin-bottom: 18px;
+}
+
+.field:last-child {
+    margin-bottom: 0;
+}
+
+.field label {
+    color: var(--text);
+    display: block;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.required {
+    color: #dc2626;
+}
+
+.field input[type="text"],
+.field input[type="tel"],
+.field input[type="url"],
+.field input[type="file"],
+.field textarea,
+.field select {
+    background: #fff;
+    border: 1px solid #d7dee8;
+    border-radius: 10px;
+    box-sizing: border-box;
+    color: var(--text);
+    font: inherit;
+    min-height: 44px;
+    outline: none;
+    padding: 10px 12px;
+    transition: border-color .18s ease, box-shadow .18s ease;
+    width: 100%;
+}
+
+.field textarea {
+    min-height: 112px;
+    resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+    border-color: var(--green-text);
+    box-shadow: 0 0 0 3px rgba(4, 120, 87, .13);
+}
+
+.field input[type="file"] {
+    background: var(--surface-soft);
+    border-style: dashed;
+    cursor: pointer;
+    padding: 9px;
+}
+
+.help-text {
+    line-height: 1.45;
+    margin-top: 6px;
+}
+
+.errorlist {
+    color: #b91c1c;
+    font-size: 12px;
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+}
+
+.two-columns,
+.branding-grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.upload-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.upload-icon,
+.side-icon,
+.benefit-check,
+.step-number {
+    align-items: center;
+    background: var(--green-bg);
+    border-radius: 10px;
+    color: var(--green-text);
+    display: inline-flex;
+    font-weight: 800;
+    height: 36px;
+    justify-content: center;
+    width: 36px;
+}
+
+.upload-title {
+    font-size: 14px;
+    font-weight: 800;
+    margin: 12px 0 4px;
+}
+
+.upload-description {
+    line-height: 1.45;
+    margin-bottom: 14px;
+}
+
+.form-actions {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 28px;
+}
+
+.form-actions button.button {
+    border: 0;
+    cursor: pointer;
+}
+
+.side-panel {
+    display: grid;
+    gap: 16px;
+    position: sticky;
+    top: 88px;
+}
+
+.why-card,
+.steps-card {
+    padding: 20px;
+}
+
+.side-heading {
+    align-items: center;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.side-heading h2 {
+    font-size: 16px;
+    margin: 0;
+}
+
+.benefit,
+.step {
+    align-items: flex-start;
+    display: flex;
+    gap: 11px;
+}
+
+.benefit + .benefit,
+.step + .step {
+    border-top: 1px solid var(--border);
+    margin-top: 14px;
+    padding-top: 14px;
+}
+
+.benefit-check,
+.step-number {
+    border-radius: 50%;
+    flex: 0 0 26px;
+    font-size: 12px;
+    height: 26px;
+    width: 26px;
+}
+
+.benefit-content strong,
+.step-text strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 2px;
+}
+
+.benefit-content span,
+.step-text span {
+    display: block;
+    line-height: 1.45;
+}
+
+@media (max-width: 950px) {
+    .setup-progress {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .side-panel {
+        position: static;
+    }
+}
+
+@media (max-width: 700px) {
+    .nav-inner {
+        min-height: 62px;
+        padding: 0 14px;
+    }
+
+    .brand {
+        font-size: 15px;
+    }
+
+    .container {
+        padding: 24px 14px 55px;
+    }
+
+    .form-card {
+        padding: 18px;
+    }
+
+    .two-columns,
+    .branding-grid,
+    .setup-progress {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .form-actions .button {
+        width: 100%;
+    }
+}
