@@ -1,83 +1,114 @@
 @import url("base.css");
 
-/* Seller dashboard styles. Keep this file separate from the storefront CSS. */
+/* Dashboard styles. This page follows the same visual language as the other seller pages. */
+:root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --border: #e7ebf0;
+    --text: #111827;
+    --muted: #6b7280;
+    --muted-2: #9ca3af;
+    --dark: #111827;
+    --dark-2: #1f2937;
+    --green-bg: #ecfdf5;
+    --green-text: #047857;
+    --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 12px 30px rgba(15, 23, 42, 0.07);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     background: #f5f7fb;
-    color: #111827;
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    line-height: 1.5;
     min-height: 100vh;
 }
 
-.navbar {
-    align-items: center;
-    background: #111827;
-    color: #fff;
-    display: flex;
-    justify-content: space-between;
-    padding: 18px 5%;
-}
-
-.brand,
-.nav-links a {
+a {
     color: inherit;
     text-decoration: none;
 }
 
-.brand {
+.navbar {
+    background: rgba(17, 24, 39, 0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.nav-inner {
     align-items: center;
     display: flex;
-    gap: 12px;
+    gap: 18px;
+    justify-content: space-between;
+    margin: 0 auto;
+    max-width: 1240px;
+    min-height: 68px;
+    padding: 0 20px;
 }
 
-.brand-icon,
-.setup-icon {
+.brand {
     align-items: center;
-    background: #25d366;
-    border-radius: 12px;
-    color: #062e16;
-    display: inline-flex;
+    color: #fff;
+    display: flex;
+    font-size: 18px;
     font-weight: 800;
-    height: 42px;
+    gap: 11px;
+}
+
+.brand-mark {
+    align-items: center;
+    background: #fff;
+    border-radius: 11px;
+    color: var(--dark);
+    display: inline-flex;
+    font-size: 18px;
+    height: 38px;
     justify-content: center;
-    width: 42px;
-}
-
-.brand-name {
-    font-weight: 700;
-}
-
-.brand-caption,
-.store-url,
-.stat-note,
-.card-header p,
-.empty-orders p,
-.setup-card p,
-.footer-note {
-    color: #6b7280;
-}
-
-.brand-caption {
-    font-size: 12px;
-    margin-top: 3px;
+    width: 38px;
 }
 
 .nav-links {
+    align-items: center;
     display: flex;
     flex-wrap: wrap;
-    gap: 18px;
+    gap: 9px;
 }
 
-.nav-links a {
-    font-size: 14px;
+.nav-link {
+    border-radius: 9px;
+    color: #d1d5db;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 11px;
+    transition: 0.18s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #1f2937;
+    color: #fff;
 }
 
 .logout-link {
-    color: #fca5a5 !important;
+    color: #fca5a5;
 }
 
 .page {
     margin: 0 auto;
-    max-width: 1180px;
-    padding: 42px 5%;
+    max-width: 1240px;
+    padding: 32px 20px 70px;
 }
 
 .hero,
@@ -87,7 +118,7 @@ body {
     background: #fff;
     border: 1px solid #e7ebf0;
     border-radius: 16px;
-    box-shadow: 0 12px 30px rgba(15, 23, 42, .07);
+    box-shadow: var(--shadow-md);
 }
 
 .hero,
@@ -100,6 +131,11 @@ body {
 
 .hero {
     margin-bottom: 22px;
+}
+
+.hero,
+.store-card {
+    border-radius: 16px;
 }
 
 .eyebrow,
@@ -161,13 +197,42 @@ h1 {
 
 .store-button,
 .setup-button {
-    background: #16a34a;
-    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 10px 14px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 800;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.button:hover,
+.setup-button:hover {
+    transform: translateY(-1px);
+}
+
+.button-dark,
+.setup-button {
+    background: var(--dark);
+    box-shadow: 0 6px 16px rgba(17, 24, 39, 0.13);
     color: #fff;
-    display: inline-block;
-    font-weight: 700;
-    padding: 12px 16px;
-    text-decoration: none;
+}
+
+.button-dark:hover,
+.setup-button:hover {
+    background: var(--dark-2);
+}
+
+.button-light {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--dark);
+}
+
+.button-light:hover {
+    background: var(--surface-soft);
 }
 
 .store-button.secondary {
@@ -193,6 +258,7 @@ h1 {
     border: 1px solid #e7ebf0;
     border-radius: 16px;
     padding: 22px;
+    box-shadow: var(--shadow-sm);
 }
 
 .stat-value {
@@ -336,13 +402,14 @@ h1 {
 }
 
 .footer-note {
+    color: var(--muted);
     font-size: 13px;
     padding: 24px 0;
     text-align: center;
 }
 
 @media (max-width: 800px) {
-    .navbar,
+    .nav-inner,
     .hero,
     .store-card {
         align-items: flex-start;
@@ -358,7 +425,7 @@ h1 {
 
 @media (max-width: 520px) {
     .page {
-        padding: 24px 4%;
+        padding: 24px 16px 48px;
     }
 
     .actions-grid {
