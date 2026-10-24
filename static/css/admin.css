@@ -1,0 +1,367 @@
+@import url("base.css");
+
+/* Seller dashboard styles. Keep this file separate from the storefront CSS. */
+body {
+    background: #f5f7fb;
+    color: #111827;
+    min-height: 100vh;
+}
+
+.navbar {
+    align-items: center;
+    background: #111827;
+    color: #fff;
+    display: flex;
+    justify-content: space-between;
+    padding: 18px 5%;
+}
+
+.brand,
+.nav-links a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.brand {
+    align-items: center;
+    display: flex;
+    gap: 12px;
+}
+
+.brand-icon,
+.setup-icon {
+    align-items: center;
+    background: #25d366;
+    border-radius: 12px;
+    color: #062e16;
+    display: inline-flex;
+    font-weight: 800;
+    height: 42px;
+    justify-content: center;
+    width: 42px;
+}
+
+.brand-name {
+    font-weight: 700;
+}
+
+.brand-caption,
+.store-url,
+.stat-note,
+.card-header p,
+.empty-orders p,
+.setup-card p,
+.footer-note {
+    color: #6b7280;
+}
+
+.brand-caption {
+    font-size: 12px;
+    margin-top: 3px;
+}
+
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+}
+
+.nav-links a {
+    font-size: 14px;
+}
+
+.logout-link {
+    color: #fca5a5 !important;
+}
+
+.page {
+    margin: 0 auto;
+    max-width: 1180px;
+    padding: 42px 5%;
+}
+
+.hero,
+.store-card,
+.card,
+.setup-card {
+    background: #fff;
+    border: 1px solid #e7ebf0;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, .07);
+}
+
+.hero,
+.store-card {
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+    padding: 28px;
+}
+
+.hero {
+    margin-bottom: 22px;
+}
+
+.eyebrow,
+.status-badge {
+    color: #047857;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.eyebrow-dot,
+.status-dot {
+    background: #10b981;
+    border-radius: 50%;
+    display: inline-block;
+    height: 8px;
+    margin-right: 6px;
+    width: 8px;
+}
+
+h1,
+h2,
+h3 {
+    color: #111827;
+}
+
+h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    margin: 10px 0;
+}
+
+.hero p {
+    color: #6b7280;
+    max-width: 560px;
+}
+
+.store-card {
+    margin-bottom: 22px;
+}
+
+.store-label,
+.stat-label {
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.store-name {
+    font-size: 25px;
+    font-weight: 800;
+    margin: 7px 0;
+}
+
+.store-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.store-button,
+.setup-button {
+    background: #16a34a;
+    border-radius: 10px;
+    color: #fff;
+    display: inline-block;
+    font-weight: 700;
+    padding: 12px 16px;
+    text-decoration: none;
+}
+
+.store-button.secondary {
+    background: #eef2f7;
+    color: #111827;
+}
+
+.stats-grid,
+.dashboard-grid,
+.actions-grid {
+    display: grid;
+    gap: 18px;
+}
+
+.stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+    margin-bottom: 22px;
+}
+
+.stat-card,
+.action-card {
+    background: #fff;
+    border: 1px solid #e7ebf0;
+    border-radius: 16px;
+    padding: 22px;
+}
+
+.stat-value {
+    font-size: 34px;
+    font-weight: 800;
+    margin: 8px 0;
+}
+
+.dashboard-grid {
+    grid-template-columns: 1.2fr .8fr;
+}
+
+.card {
+    padding: 24px;
+}
+
+.card-header {
+    align-items: flex-start;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.card-header h2 {
+    margin-bottom: 6px;
+}
+
+.header-link {
+    color: #047857;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.orders-list,
+.checklist {
+    display: grid;
+    gap: 14px;
+}
+
+.order-row,
+.check-item {
+    align-items: center;
+    border-top: 1px solid #eef2f7;
+    display: flex;
+    gap: 14px;
+    padding-top: 14px;
+}
+
+.order-icon,
+.check-number,
+.action-icon {
+    align-items: center;
+    background: #ecfdf5;
+    border-radius: 10px;
+    color: #047857;
+    display: inline-flex;
+    font-weight: 800;
+    height: 36px;
+    justify-content: center;
+    min-width: 36px;
+}
+
+.order-main {
+    flex: 1;
+}
+
+.order-number,
+.action-title,
+.check-title {
+    font-weight: 700;
+}
+
+.order-customer,
+.order-meta,
+.action-description,
+.check-text {
+    color: #6b7280;
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+.order-total {
+    font-weight: 800;
+    margin-bottom: 6px;
+    text-align: right;
+}
+
+.status-pill {
+    border-radius: 999px;
+    display: inline-block;
+    font-size: 12px;
+    padding: 4px 9px;
+}
+
+.status-new { background: #dcfce7; color: #166534; }
+.status-confirmed { background: #dbeafe; color: #1d4ed8; }
+.status-processing { background: #fef3c7; color: #92400e; }
+.status-completed { background: #d1fae5; color: #065f46; }
+.status-cancelled { background: #fee2e2; color: #991b1b; }
+
+.actions-grid {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.action-card {
+    align-items: center;
+    color: inherit;
+    display: flex;
+    gap: 12px;
+    text-decoration: none;
+}
+
+.empty-orders,
+.setup-card {
+    text-align: center;
+}
+
+.empty-orders {
+    padding: 28px 10px;
+}
+
+.empty-icon {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.setup-card {
+    margin: 8vh auto;
+    max-width: 560px;
+    padding: 42px 28px;
+}
+
+.setup-icon {
+    margin-bottom: 18px;
+}
+
+.setup-card p {
+    line-height: 1.6;
+    margin: 12px auto 22px;
+    max-width: 430px;
+}
+
+.footer-note {
+    font-size: 13px;
+    padding: 24px 0;
+    text-align: center;
+}
+
+@media (max-width: 800px) {
+    .navbar,
+    .hero,
+    .store-card {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .stats-grid,
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .page {
+        padding: 24px 4%;
+    }
+
+    .actions-grid {
+        grid-template-columns: 1fr;
+    }
+}
