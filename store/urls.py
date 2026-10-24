@@ -34,6 +34,12 @@ path("analytics/", analytics, name="analytics"),
 
     # Store
     path(
+        "create-store/preview/",
+        views.create_store_preview,
+        name="create_store_preview",
+    ),
+
+    path(
         "create-store/",
         views.create_store,
         name="create_store",

@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Q, Sum
 from django.contrib.auth.models import User
+from django.http import HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import (
@@ -260,6 +261,27 @@ def logout_view(request):
 # ============================================================
 # STORE MANAGEMENT
 # ============================================================
+
+@login_required
+def create_store_preview(request):
+
+    if request.method != "GET":
+        return HttpResponseNotAllowed(["GET"])
+
+    form = StoreForm()
+
+    for field in form.fields.values():
+        field.widget.attrs["disabled"] = "disabled"
+
+    return render(
+        request,
+        "store/create_store.html",
+        {
+            "form": form,
+            "preview": True,
+        },
+    )
+
 
 @login_required
 def create_store(request):

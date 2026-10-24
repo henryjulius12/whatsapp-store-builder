@@ -77,6 +77,18 @@
 
         </section>
 
+        {% if preview %}
+
+            <div class="preview-notice" role="status">
+                <span>👁</span>
+                <div>
+                    <strong>Preview mode</strong>
+                    <p>This is how new sellers see the setup page. The fields and create button are disabled, so your current store will not change.</p>
+                </div>
+            </div>
+
+        {% endif %}
+
         <section class="setup-progress" aria-label="Store setup progress">
 
             <div class="setup-step active">
@@ -394,12 +406,26 @@
                         </a>
 
 
-                        <button
-                            type="submit"
-                            class="button button-dark"
-                        >
-                            🚀 Create My Store
-                        </button>
+                        {% if preview %}
+
+                            <button
+                                type="button"
+                                class="button button-dark"
+                                disabled
+                            >
+                                👁 Preview only
+                            </button>
+
+                        {% else %}
+
+                            <button
+                                type="submit"
+                                class="button button-dark"
+                            >
+                                🚀 Create My Store
+                            </button>
+
+                        {% endif %}
 
                     </div>
 
