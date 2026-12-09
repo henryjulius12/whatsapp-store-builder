@@ -52,6 +52,19 @@ ALLOWED_HOSTS = [
 if RENDER_EXTERNAL_HOSTNAME and RENDER_EXTERNAL_HOSTNAME not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(RENDER_EXTERNAL_HOSTNAME)
 
+# Automatically allow the exact Vercel deployment hostname
+for env_name in (
+    "VERCEL_URL",
+    "VERCEL_PROJECT_PRODUCTION_URL",
+):
+    vercel_host = os.environ.get(env_name)
+
+    if vercel_host:
+        vercel_host = vercel_host.strip()
+
+        if vercel_host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(vercel_host)
+
 if DEBUG and not ALLOWED_HOSTS:
     ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
 
@@ -77,6 +90,18 @@ if RENDER_EXTERNAL_HOSTNAME:
     if render_origin not in CSRF_TRUSTED_ORIGINS:
         CSRF_TRUSTED_ORIGINS.append(render_origin)
 
+# Automatically trust the exact Vercel deployment origins
+for env_name in (
+    "VERCEL_URL",
+    "VERCEL_PROJECT_PRODUCTION_URL",
+):
+    vercel_host = os.environ.get(env_name)
+
+    if vercel_host:
+        vercel_origin = f"https://{vercel_host.strip()}"
+
+        if vercel_origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(vercel_origin)
 
 # =========================================================
 # APPLICATIONS
